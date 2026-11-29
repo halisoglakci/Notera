@@ -50,7 +50,7 @@ public class AudDService : IAudDService
             formData.Add(new StringContent(apiToken), "api_token");
 
             var streamContent = new StreamContent(audioStream);
-            streamContent.Headers.ContentType = new MediaTypeHeaderValue(
+            streamContent.Headers.ContentType = MediaTypeHeaderValue.Parse(
                 string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType);
 
             var safeFileName = string.IsNullOrWhiteSpace(fileName) ? "recording.webm" : fileName;
@@ -128,6 +128,17 @@ public class AudDService : IAudDService
                 .FirstOrDefaultAsync(s =>
                     s.Title.ToLower() == normalizedTitle &&
                     s.Artist.ToLower() == normalizedArtist,
+                    cancellationToken);
+
+            // Boşluk farklılıklarını yok sayarak eşleştirme
+            var compactTitle = normalizedTitle.Replace(" ", "");
+            var compactArtist = normalizedArtist.Replace(" ", "");
+
+            matchedSong ??= await _context.Songs
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s =>
+                    s.Title.ToLower().Replace(" ", "") == compactTitle &&
+                    s.Artist.ToLower().Replace(" ", "") == compactArtist,
                     cancellationToken);
 
             // Tam eşleşme yoksa kısmi başlık + sanatçı eşleşmesi kontrolü

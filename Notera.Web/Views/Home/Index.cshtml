@@ -7,6 +7,7 @@
         border-bottom: 1px solid #D1DBBD;
         padding: 3rem 0;
     }
+
     .notera-badge {
         display: inline-block;
         background-color: #D1DBBD;
@@ -16,34 +17,40 @@
         padding: 0.35rem 0.75rem;
         border-radius: 4px;
     }
+
     .btn-notera-primary {
         background-color: #193441;
         border-color: #193441;
         color: #FCFFF5;
     }
+
     .btn-notera-primary:hover,
     .btn-notera-primary:focus {
         background-color: #3E606F;
         border-color: #3E606F;
         color: #FCFFF5;
     }
+
     .btn-notera-outline {
         background-color: transparent;
         border: 1px solid #3E606F;
         color: #193441;
     }
+
     .btn-notera-outline:hover,
     .btn-notera-outline:focus {
         background-color: #D1DBBD;
         border-color: #3E606F;
         color: #193441;
     }
+
     .notera-recognize-box {
         background-color: #D1DBBD;
         border: 1px solid #91AA9D;
         border-radius: 8px;
         padding: 2rem;
     }
+
     .notera-step-item {
         border-left: 3px solid #91AA9D;
         padding-left: 1rem;
@@ -100,20 +107,101 @@
 
 <section id="muzigi-tani" class="py-3">
     <div class="notera-recognize-box">
-        <div class="row align-items-center g-3">
-            <div class="col-12 col-lg-8">
-                <h2 class="h4 fw-bold mb-2" style="color: #193441;">Müzik Tanıma Alanı</h2>
-                <p class="mb-2" style="color: #193441;">
-                    Kısa bir ses örneği yükleyerek şarkıyı veritabanımızda arama özelliği hazırlanmaktadır.
-                </p>
-                <p class="small mb-0" style="color: #3E606F;">
-                    Durum: AudD API ses tanıma servisi bir sonraki geliştirme adımında bağlanacaktır. Şimdilik kayıtlı şarkılara
-                    kütüphane üzerinden doğrudan erişebilirsiniz.
-                </p>
+
+        <h2 class="h4 fw-bold mb-2" style="color: #193441;">
+            Müzik Tanıma Alanı
+        </h2>
+
+        <p style="color: #3E606F;">
+            Bir ses dosyası yükleyerek dinlediğiniz şarkıyı tanıyın.
+        </p>
+
+        <!-- Ses dosyası yükleme formu -->
+        <form id="recognitionForm">
+
+            <div class="mb-3">
+                <label for="audioFile" class="form-label fw-semibold">
+                    Ses Dosyası Seç
+                </label>
+
+                <input type="file" id="audioFile" name="audioFile" class="form-control"
+                       accept=".mp3,.wav,.ogg,.webm,.m4a,.aac,.mp4" required />
+
+                <div class="form-text">
+                    Maksimum dosya boyutu: 10 MB
+                </div>
             </div>
-            <div class="col-12 col-lg-4 text-lg-end">
-                <a href="/Songs" class="btn btn-notera-primary px-4">Kayıtlı Şarkılara Git</a>
+
+            <button type="submit" id="recognizeButton" class="btn btn-notera-primary px-4">
+                Müziği Tanı
+            </button>
+
+        </form>
+
+        <!-- Mikrofon ile ses kaydı -->
+        <hr class="my-4" />
+
+        <div class="mb-3">
+
+            <h5 class="fw-bold" style="color: #193441;">
+                Mikrofon ile Müzik Tanı
+            </h5>
+
+            <p style="color: #3E606F;">
+                Dinlediğiniz şarkıdan 10 saniyelik ses kaydı alın.
+            </p>
+
+            <button type="button" id="startRecordingButton" class="btn btn-notera-primary">
+                Kaydı Başlat
+            </button>
+
+            <button type="button" id="stopRecordingButton" class="btn btn-danger" disabled>
+                Kaydı Durdur
+            </button>
+
+            <p id="recordingStatus" class="mt-2 mb-0" role="status">
+                Kayıt başlatılmadı.
+            </p>
+
+        </div>
+
+        <!-- Müzik tanıma sonuç kartı -->
+        <div id="recognitionResult" class="card mt-4 d-none" style="background-color: #FCFFF5; border-color: #91AA9D;">
+
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-3" style="color: #193441;">
+                    Müzik Tanıma Sonucu
+                </h5>
+
+                <div id="resultSongInfo" class="d-none">
+
+                    <h3 id="resultTitle" class="fw-bold" style="color: #193441;">
+                    </h3>
+
+                    <p class="mb-1">
+                        <strong>Sanatçı:</strong>
+                        <span id="resultArtist"></span>
+                    </p>
+
+                    <p class="mb-3">
+                        <strong>Albüm:</strong>
+                        <span id="resultAlbum"></span>
+                    </p>
+
+                </div>
+
+                <div id="resultMessage" class="alert mb-0" role="status">
+                </div>
+
+                <a id="songDetailsLink" class="btn btn-notera-primary mt-3 d-none">
+                    Şarkı Detayına Git
+                </a>
+
             </div>
         </div>
+
     </div>
 </section>
+
+<script src="/js/recognition.js" defer></script>
