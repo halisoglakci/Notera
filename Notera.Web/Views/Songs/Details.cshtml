@@ -30,7 +30,7 @@
                 <div class="col-12 col-lg-7">
                     <span class="badge bg-primary mb-2">Şarkı Detayı</span>
                     <h1 class="h2 mb-1">@Model.Title</h1>
-                    <h4 class="h5 text-muted mb-3">@Model.Artist</h4>
+                    <h2 class="h5 text-muted mb-3">@Model.Artist</h2>
 
                     <dl class="row mb-3">
                         <dt class="col-sm-3 text-muted">Albüm</dt>
@@ -46,12 +46,14 @@
 
                     @if (!string.IsNullOrWhiteSpace(Model.YoutubeUrl))
                     {
-                        <a href="@Model.YoutubeUrl"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="btn btn-danger btn-sm">
-                            YouTube'da Aç
-                        </a>
+                        <div>
+                            <a href="@Model.YoutubeUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-danger btn-sm">
+                                YouTube'da Aç
+                            </a>
+                        </div>
                     }
                 </div>
 
@@ -69,35 +71,216 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-white py-3">
-            <h2 class="h5 mb-0">Enstrüman Notaları</h2>
+    <!-- 3.1. Enstrüman Seçim Ekranı -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Enstrüman Seçimi</h2>
+            <span id="instrumentCountBadge" class="badge bg-light text-dark border">Yükleniyor...</span>
         </div>
         <div class="card-body">
-            @if (Model.Notes == null || !Model.Notes.Any())
-            {
-                <p class="text-muted mb-0">Bu şarkı için henüz nota kaydı eklenmemiş.</p>
-            }
-            else
-            {
-                <div class="row row-cols-1 row-cols-md-2 g-3">
-                    @foreach (var note in Model.Notes)
-                    {
-                        <div class="col">
-                            <div class="border rounded p-3 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <strong>@(note.Instrument?.Name ?? "Genel Enstrüman")</strong>
-                                    @if (!string.IsNullOrWhiteSpace(note.Key))
-                                    {
-                                        <span class="badge bg-secondary">Karar Sesi: @note.Key</span>
-                                    }
-                                </div>
-                                <pre class="bg-light p-2 rounded mb-0 small" style="white-space: pre-wrap;">@note.Content</pre>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
+            <div id="instrumentListState" class="text-muted small">
+                Şarkıya ait enstrümanlar yükleniyor...
+            </div>
+            <div id="instrumentCardsContainer" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 d-none"></div>
+        </div>
+    </div>
+
+    <!-- 3.2. MusicXML Nota Görselleştirme Alanı (OpenSheetMusicDisplay) -->
+    <div id="sheetViewerCard" class="card shadow-sm border-0 d-none">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="h5 mb-0" id="selectedInstrumentTitle">Nota Görünümü</h2>
+                <small class="text-muted" id="selectedInstrumentKey"></small>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Nota Kontrolleri">
+                <button type="button" class="btn btn-outline-secondary" id="zoomOutBtn" title="Uzaklaştır">-</button>
+                <button type="button" class="btn btn-outline-secondary" id="zoomResetBtn" title="Sıfırla">%100</button>
+                <button type="button" class="btn btn-outline-secondary" id="zoomInBtn" title="Yakınlaştır">+</button>
+                <button type="button" class="btn btn-outline-dark" id="toggleXmlBtn">MusicXML Kaynağı</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="sheetLoadingState" class="text-center py-4 text-muted d-none">
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                Nota içeriği yükleniyor ve çiziliyor...
+            </div>
+
+            <div id="sheetErrorState" class="alert alert-warning d-none mb-0"></div>
+
+            <div id="osmdCanvas" class="border rounded bg-white p-3 overflow-auto"></div>
+
+            <div id="rawXmlContainer" class="mt-3 d-none">
+                <label class="form-label small text-muted fw-semibold">Ham MusicXML İçeriği</label>
+                <pre id="rawXmlContent" class="bg-light border rounded p-3 small mb-0" style="max-height: 260px; overflow-y: auto;"></pre>
+            </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const songId = @Model.Id;
+            const instrumentListState = document.getElementById("instrumentListState");
+            const instrumentCardsContainer = document.getElementById("instrumentCardsContainer");
+            const instrumentCountBadge = document.getElementById("instrumentCountBadge");
+
+            const sheetViewerCard = document.getElementById("sheetViewerCard");
+            const selectedInstrumentTitle = document.getElementById("selectedInstrumentTitle");
+            const selectedInstrumentKey = document.getElementById("selectedInstrumentKey");
+            const sheetLoadingState = document.getElementById("sheetLoadingState");
+            const sheetErrorState = document.getElementById("sheetErrorState");
+            const osmdCanvas = document.getElementById("osmdCanvas");
+            const rawXmlContainer = document.getElementById("rawXmlContainer");
+            const rawXmlContent = document.getElementById("rawXmlContent");
+
+            let osmd = null;
+            let currentZoom = 1.0;
+            let activeInstrumentId = null;
+
+            // Zoom ve XML kaynağı butonları
+            document.getElementById("zoomInBtn").addEventListener("click", () => {
+                if (!osmd) return;
+                currentZoom = Math.min(1.8, +(currentZoom + 0.1).toFixed(1));
+                osmd.Zoom = currentZoom;
+                osmd.render();
+            });
+
+            document.getElementById("zoomOutBtn").addEventListener("click", () => {
+                if (!osmd) return;
+                currentZoom = Math.max(0.6, +(currentZoom - 0.1).toFixed(1));
+                osmd.Zoom = currentZoom;
+                osmd.render();
+            });
+
+            document.getElementById("zoomResetBtn").addEventListener("click", () => {
+                if (!osmd) return;
+                currentZoom = 1.0;
+                osmd.Zoom = currentZoom;
+                osmd.render();
+            });
+
+            document.getElementById("toggleXmlBtn").addEventListener("click", () => {
+                rawXmlContainer.classList.toggle("d-none");
+            });
+
+            // 1. Şarkıya ait enstrümanları API'den çek
+            async function loadInstruments() {
+                try {
+                    const response = await fetch(`/api/notes/song/${songId}`);
+                    if (!response.ok) {
+                        throw new Error("Enstrüman listesi alınamadı.");
+                    }
+
+                    const instruments = await response.json();
+                    instrumentCountBadge.textContent = `${instruments.length} Enstrüman`;
+
+                    if (!instruments || instruments.length === 0) {
+                        instrumentListState.textContent = "Bu şarkı için henüz nota kaydı eklenmemiş.";
+                        return;
+                    }
+
+                    instrumentListState.classList.add("d-none");
+                    instrumentCardsContainer.classList.remove("d-none");
+                    instrumentCardsContainer.innerHTML = "";
+
+                    instruments.forEach((item) => {
+                        const col = document.createElement("div");
+                        col.className = "col";
+
+                        const imgSrc = item.imageUrl && item.imageUrl.trim() !== ""
+                            ? item.imageUrl
+                            : "/images/instruments/guitar.png";
+
+                        col.innerHTML = `
+                            <div class="card h-100 instrument-card border shadow-sm"
+                                 data-instrument-id="${item.instrumentId}"
+                                 style="cursor: pointer; transition: all 0.2s ease;">
+                                <div class="card-body d-flex align-items-center gap-3">
+                                    <img src="${imgSrc}"
+                                         alt="${item.instrumentName}"
+                                         class="rounded border bg-light p-1"
+                                         style="width: 56px; height: 56px; object-fit: contain;" />
+                                    <div class="flex-grow-1">
+                                        <h3 class="h6 mb-1">${item.instrumentName}</h3>
+                                        ${item.key ? `<span class="badge bg-secondary">Karar Sesi: ${item.key}</span>` : ""}
+                                    </div>
+                                    <span class="text-primary small fw-semibold">Notaları Aç &rarr;</span>
+                                </div>
+                            </div>
+                        `;
+
+                        const cardEl = col.querySelector(".instrument-card");
+                        cardEl.addEventListener("click", () => selectInstrument(item));
+                        instrumentCardsContainer.appendChild(col);
+                    });
+
+                    // İlk enstrümanı otomatik seçip notasını çizdir
+                    await selectInstrument(instruments[0]);
+                } catch (err) {
+                    instrumentCountBadge.textContent = "Hata";
+                    instrumentListState.className = "text-danger small";
+                    instrumentListState.textContent = err.message || "Enstrümanlar yüklenirken hata oluştu.";
+                }
+            }
+
+            // 2. Seçilen enstrümanın MusicXML içeriğini çek ve OSMD ile çizdir
+            async function selectInstrument(item) {
+                if (activeInstrumentId === item.instrumentId) return;
+                activeInstrumentId = item.instrumentId;
+
+                // Aktif kart vurgusunu güncelle
+                document.querySelectorAll(".instrument-card").forEach((card) => {
+                    const isSelected = Number(card.dataset.instrumentId) === item.instrumentId;
+                    card.classList.toggle("border-primary", isSelected);
+                    card.classList.toggle("border-2", isSelected);
+                    card.classList.toggle("bg-light", isSelected);
+                });
+
+                sheetViewerCard.classList.remove("d-none");
+                selectedInstrumentTitle.textContent = `${item.instrumentName} – Nota Görünümü`;
+                selectedInstrumentKey.textContent = item.key ? `Karar Sesi: ${item.key}` : "";
+                sheetErrorState.classList.add("d-none");
+                sheetLoadingState.classList.remove("d-none");
+                osmdCanvas.innerHTML = "";
+
+                try {
+                    const response = await fetch(`/api/notes/song/${songId}/instrument/${item.instrumentId}`);
+                    if (!response.ok) {
+                        throw new Error("Seçilen enstrümana ait nota içeriği bulunamadı.");
+                    }
+
+                    const noteData = await response.json();
+                    const musicXml = noteData.content;
+
+                    if (!musicXml || musicXml.trim() === "") {
+                        throw new Error("Bu enstrüman için MusicXML içeriği boş.");
+                    }
+
+                    rawXmlContent.textContent = musicXml;
+
+                    if (!osmd) {
+                        osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(osmdCanvas, {
+                            autoResize: true,
+                            backend: "svg",
+                            drawTitle: true,
+                            drawPartNames: true
+                        });
+                    }
+
+                    await osmd.load(musicXml);
+                    osmd.Zoom = currentZoom;
+                    osmd.render();
+                } catch (err) {
+                    sheetErrorState.textContent = err.message || "Nota görselleştirilirken bir hata oluştu.";
+                    sheetErrorState.classList.remove("d-none");
+                } finally {
+                    sheetLoadingState.classList.add("d-none");
+                }
+            }
+
+            await loadInstruments();
+        });
+    </script>
+}
