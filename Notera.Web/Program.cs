@@ -4,11 +4,46 @@ using Microsoft.EntityFrameworkCore;
 using Notera.Web.Data;
 using Notera.Web.Services;
 
+using Microsoft.AspNetCore.Identity;
+using Notera.Web.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // PostgreSQL DbContext Bağlantısı
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ASP.NET Core Identity Kullanıcı ve Rol Sistemi
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Şifre güvenlik kuralları
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    // Kullanıcı ayarları
+    options.User.RequireUniqueEmail = true;
+
+    // Hesap kilitleme ayarları
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// Web oturumu için Cookie yapılandırması
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.SlidingExpiration = true;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
 
 // AudD Ortak Müzik Tanıma Servisi ve HttpClient
 builder.Services.AddHttpClient<IAudDService, AudDService>(client =>
@@ -64,6 +99,7 @@ app.UseRouting();
 
 app.UseRateLimiter();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
