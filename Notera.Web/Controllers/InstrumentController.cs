@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Notera.Web.Data;
 using Notera.Web.Models;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace Notera.Web.Controllers;
 
 [ApiController]
@@ -40,8 +42,11 @@ public class InstrumentsController : ControllerBase
 
     // POST: api/instruments
     [HttpPost]
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
     public async Task<ActionResult<Instrument>> CreateInstrument(
-        Instrument instrument)
+        Instrument instrument,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         if (string.IsNullOrWhiteSpace(instrument.Name))
             return BadRequest("Enstrüman adı boş olamaz.");
@@ -61,8 +66,12 @@ public class InstrumentsController : ControllerBase
 
     // PUT: api/instruments/1
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateInstrument(
-        int id, Instrument updatedInstrument)
+        int id,
+        Instrument updatedInstrument,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var instrument = await _context.Instruments.FindAsync(id);
 
@@ -83,7 +92,11 @@ public class InstrumentsController : ControllerBase
 
     // DELETE: api/instruments/1
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteInstrument(int id)
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteInstrument(
+        int id,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var instrument = await _context.Instruments.FindAsync(id);
 

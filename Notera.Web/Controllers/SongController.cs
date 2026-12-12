@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Notera.Web.Data;
 using Notera.Web.Models;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace Notera.Web.Controllers;
 
 [ApiController]
@@ -38,7 +40,12 @@ public class SongsController : ControllerBase
 
     // POST: api/songs
     [HttpPost]
-    public async Task<ActionResult<Song>> CreateSong(Song song)
+    [Authorize(Roles = "Admin")]
+
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<Song>> CreateSong(
+    Song song,
+    [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         song.Id = 0;
         song.CreatedAt = DateTime.UtcNow;
@@ -52,7 +59,13 @@ public class SongsController : ControllerBase
 
     // PUT: api/songs/1
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateSong(int id, Song updatedSong)
+    [Authorize(Roles = "Admin")]
+
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateSong(
+    int id,
+    Song updatedSong,
+    [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var song = await _context.Songs.FindAsync(id);
 
@@ -71,7 +84,12 @@ public class SongsController : ControllerBase
 
     // DELETE: api/songs/1
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteSong(int id)
+    [Authorize(Roles = "Admin")]
+
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSong(
+    int id,
+    [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var song = await _context.Songs.FindAsync(id);
 

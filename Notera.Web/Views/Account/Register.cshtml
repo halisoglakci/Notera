@@ -1,0 +1,81 @@
+@model Notera.Web.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-4">Kayıt Ol</h2>
+
+                    <form asp-controller="Account" asp-action="Register" method="post">
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="UserName" class="form-label"></label>
+                            <input asp-for="UserName" class="form-control" />
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+
+                            <div class="input-group">
+                                <input asp-for="Password" class="form-control" />
+
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('Password', this)" aria-label="Şifreyi göster">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+
+                            <div class="input-group">
+                                <input asp-for="ConfirmPassword" class="form-control" />
+
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('ConfirmPassword', this)" aria-label="Şifreyi göster">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Kayıt Ol
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        Zaten hesabınız var mı?
+                        <a asp-controller="Account" asp-action="Login">
+                            Giriş Yap
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

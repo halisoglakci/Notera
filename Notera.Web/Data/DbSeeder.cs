@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Notera.Web.Models;
 
+using Microsoft.AspNetCore.Identity;
+
+using Microsoft.Extensions.Configuration;
+
 namespace Notera.Web.Data;
 
 public static class DbSeeder
@@ -110,6 +114,84 @@ public static class DbSeeder
         }
 
         await context.SaveChangesAsync();
+    }
+
+    // Başlangıç kullanıcı rollerinin oluşturulması
+    public static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
+    {
+        var roles = new[] { "Admin", "User" };
+
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var result = await roleManager.CreateAsync(
+                    new IdentityRole(role));
+
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"'{role}' rolü oluşturulamadı: " +
+                        string.Join(", ", result.Errors.Select(e => e.Description)));
+                }
+            }
+        }
+    }
+
+    public static async Task SeedAdminAsync(
+    UserManager<ApplicationUser> userManager,
+    IConfiguration configuration)
+    {
+        var userName = configuration["Admin:UserName"];
+        var email = configuration["Admin:Email"];
+        var password = configuration["Admin:Password"];
+
+        if (string.IsNullOrWhiteSpace(userName) ||
+            string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(password))
+        {
+            return;
+        }
+
+        var existingUser = await userManager.FindByEmailAsync(email);
+
+        if (existingUser != null)
+        {
+            if (await userManager.IsInRoleAsync(existingUser, "Admin"))
+                return;
+
+            throw new InvalidOperationException(
+                "Admin e-posta adresi başka bir kullanıcıya ait.");
+        }
+
+        var admin = new ApplicationUser
+        {
+            UserName = userName,
+            Email = email
+        };
+
+        var result = await userManager.CreateAsync(admin, password);
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join(", ",
+                    result.Errors.Select(e => e.Description)));
+        }
+
+        var roleResult = await userManager.AddToRoleAsync(admin, "Admin");
+
+        if (!roleResult.Succeeded)
+        {
+            var deleteResult = await userManager.DeleteAsync(admin);
+
+            if (!deleteResult.Succeeded)
+                throw new InvalidOperationException(
+                    "Başarısız Admin kaydı geri alınamadı.");
+
+            throw new InvalidOperationException(
+                "Admin rolü atanamadı.");
+        }
     }
 
     private static string CreateSampleMusicXml(string instrumentName)

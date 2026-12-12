@@ -43,6 +43,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    options.Cookie.SameSite = SameSiteMode.Lax;
 });
 
 // AudD Ortak Müzik Tanıma Servisi ve HttpClient
@@ -67,6 +69,15 @@ builder.Services.AddRateLimiter(options =>
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// CSRF koruması
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -77,6 +88,21 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await DbSeeder.SeedAsync(context);
+
+    // Kullanıcı rollerinin oluşturulması
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
+
+    await DbSeeder.SeedRolesAsync(roleManager);
+
+    var userManager = scope.ServiceProvider
+    .GetRequiredService<UserManager<ApplicationUser>>();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await DbSeeder.SeedAdminAsync(
+            userManager, app.Configuration);
+    }
 }
 
 if (app.Environment.IsDevelopment())

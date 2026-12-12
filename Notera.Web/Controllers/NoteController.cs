@@ -5,6 +5,8 @@ using Notera.Web.Models;
 using System.Xml;
 using System.Xml.Linq;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace Notera.Web.Controllers;
 
 [ApiController]
@@ -82,7 +84,11 @@ public class NotesController : ControllerBase
 
     // 5. Yeni nota ekleme
     [HttpPost]
-    public async Task<ActionResult<Note>> CreateNote(Note note)
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<Note>> CreateNote(
+        Note note,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         if (!await _context.Songs.AnyAsync(s => s.Id == note.SongId))
             return BadRequest("Geçersiz şarkı ID.");
@@ -117,8 +123,12 @@ public class NotesController : ControllerBase
 
     // 6. Nota güncelleme
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateNote(
-        int id, Note updatedNote)
+        int id,
+        Note updatedNote,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var note = await _context.Notes.FindAsync(id);
 
@@ -156,7 +166,11 @@ public class NotesController : ControllerBase
 
     // 7. Nota silme
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteNote(int id)
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteNote(
+        int id,
+        [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
     {
         var note = await _context.Notes.FindAsync(id);
 
