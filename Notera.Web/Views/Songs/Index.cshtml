@@ -3,72 +3,160 @@
 @{
     ViewData["Title"] = "Şarkılar";
     var searchTerm = ViewBag.Search as string;
+    var songs = Model.ToList();
+
+    var coverStyles = new[]
+    {
+        "cover-purple",
+        "cover-blue",
+        "cover-orange",
+        "cover-green",
+        "cover-pink",
+        "cover-indigo"
+    };
 }
 
-<div class="container py-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h1 class="h2 mb-1">Şarkı Kütüphanesi</h1>
-            <p class="text-muted mb-0">Kayıtlı şarkıları inceleyin ve enstrüman notalarına ulaşın.</p>
+<div class="container song-library py-4">
+
+    <section class="library-banner">
+        <div class="library-banner-content">
+            <span class="library-eyebrow">
+                <i class="bi bi-music-note-beamed"></i>
+                NOTERA MÜZİK ARŞİVİ
+            </span>
+
+            <h1>Şarkı Kütüphanesi</h1>
+
+            <p>
+                Sevdiğin şarkıları keşfet, enstrümanını seç
+                ve müziğe hayat ver.
+            </p>
+
+            <div class="library-count">
+                <i class="bi bi-vinyl"></i>
+                @songs.Count şarkı
+            </div>
         </div>
 
-        <form method="get" action="/Songs" class="d-flex gap-2">
-            <input type="text"
-                   name="search"
-                   value="@searchTerm"
-                   class="form-control"
-                   placeholder="Şarkı, sanatçı veya albüm ara..." />
-            <button type="submit" class="btn btn-primary">Ara</button>
+        <i class="bi bi-music-note-list banner-decoration"></i>
+    </section>
+
+    <div class="library-toolbar">
+        <div>
+            <h2>Şarkıları Keşfet</h2>
+            <p>Müzik arşivindeki şarkılara göz at.</p>
+        </div>
+
+        <form method="get" action="/Songs" class="library-search">
+
+            <div class="library-search-input">
+                <i class="bi bi-search"></i>
+
+                <input type="text"
+                       name="search"
+                       value="@searchTerm"
+                       aria-label="Şarkı ara"
+                       placeholder="Şarkı, sanatçı veya albüm ara..." />
+            </div>
+
+            <button type="submit" class="library-search-button">
+                Ara
+            </button>
+
             @if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                <a href="/Songs" class="btn btn-outline-secondary">Temizle</a>
+                <a href="/Songs" class="library-clear-button">
+                    <i class="bi bi-x-lg"></i>
+                    Temizle
+                </a>
             }
         </form>
     </div>
 
-    @if (!Model.Any())
+    @if (!songs.Any())
     {
-        <div class="alert alert-info">
+        <div class="library-empty">
+            <i class="bi bi-music-note-list"></i>
+
+            <h3>Şarkı bulunamadı</h3>
+
             @if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                <span>"<strong>@searchTerm</strong>" aramasına uygun şarkı bulunamadı.</span>
+                <p>
+                    "<strong>@searchTerm</strong>"
+                    aramasına uygun şarkı bulunamadı.
+                </p>
+
+                <a href="/Songs" class="btn btn-outline-secondary">
+                    Tüm Şarkıları Gör
+                </a>
             }
             else
             {
-                <span>Henüz veritabanında kayıtlı şarkı bulunmuyor.</span>
+                <p>Henüz kayıtlı şarkı bulunmuyor.</p>
             }
         </div>
     }
     else
     {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            @foreach (var song in Model)
+        <div class="library-grid">
+
+            @foreach (var song in songs)
             {
-                <div class="col">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title mb-1">@song.Title</h5>
-                            <h6 class="card-subtitle text-muted mb-3">@song.Artist</h6>
+                var coverStyle =
+                    coverStyles[song.Id % coverStyles.Length];
 
-                            @if (!string.IsNullOrWhiteSpace(song.Album))
-                            {
-                                <p class="card-text small text-secondary mb-3">
-                                    <strong>Albüm:</strong> @song.Album
-                                </p>
-                            }
+                <article class="library-song-card">
 
-                            <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
-                                <small class="text-muted">
-                                    @song.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
-                                </small>
-                                <a href="/Songs/Details/@song.Id" class="btn btn-sm btn-outline-primary">
-                                    Detayları Gör
-                                </a>
+                    <a href="/Songs/Details/@song.Id"
+                       class="song-cover @coverStyle"
+                       aria-label="@song.Title detayları">
+
+                        <span class="cover-label">NOTERA</span>
+
+                        <i class="bi bi-vinyl cover-record"></i>
+
+                        <span class="cover-open">
+                            <i class="bi bi-arrow-up-right"></i>
+                        </span>
+
+                    </a>
+
+                    <div class="song-card-content">
+
+                        <h3 class="song-card-title">
+                            @song.Title
+                        </h3>
+
+                        <p class="song-card-artist">
+                            @song.Artist
+                        </p>
+
+                        @if (!string.IsNullOrWhiteSpace(song.Album))
+                        {
+                            <div class="song-card-album">
+                                <i class="bi bi-disc"></i>
+                                @song.Album
                             </div>
+                        }
+
+                        <div class="song-card-footer">
+
+                            <span class="song-card-date">
+                                @song.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                            </span>
+
+                            <a href="/Songs/Details/@song.Id"
+                               class="song-detail-button">
+                                Notaları Gör
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
                         </div>
                     </div>
-                </div>
+                </article>
             }
+
         </div>
     }
 </div>

@@ -19,84 +19,65 @@
     }
 }
 
-<div class="container py-4">
-    <div class="mb-3">
-        <a href="/Songs" class="btn btn-sm btn-outline-secondary">&larr; Şarkı Listesine Dön</a>
-    </div>
-
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-4">
-            <div class="row g-4 align-items-center">
-                <div class="col-12 col-lg-7">
-                    <span class="badge bg-primary mb-2">Şarkı Detayı</span>
-                    <h1 class="h2 mb-1">@Model.Title</h1>
-                    <h2 class="h5 text-muted mb-3">@Model.Artist</h2>
-
-                    <dl class="row mb-3">
-                        <dt class="col-sm-3 text-muted">Albüm</dt>
-                        <dd class="col-sm-9">
-                            @(string.IsNullOrWhiteSpace(Model.Album) ? "Belirtilmemiş" : Model.Album)
-                        </dd>
-
-                        <dt class="col-sm-3 text-muted">Eklenme Tarihi</dt>
-                        <dd class="col-sm-9">
-                            @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-                        </dd>
-                    </dl>
-
-                    @if (!string.IsNullOrWhiteSpace(Model.YoutubeUrl))
-                    {
-                        <div>
-                            <a href="@Model.YoutubeUrl"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="btn btn-danger btn-sm">
-                                YouTube'da Aç
-                            </a>
-                        </div>
-                    }
+<div class="container py-4 notera-detail">
+    <a href="/Songs" class="nd-back"><i class="bi bi-arrow-left"></i> Şarkı Kütüphanesine Dön</a>
+    <section class="nd-hero mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="@(embedUrl != null ? "col-12 col-lg-7" : "col-12")">
+                <div class="d-flex align-items-center gap-3 gap-md-4">
+                    <div class="nd-cover" aria-hidden="true"><div class="nd-disc"><i class="bi bi-music-note-beamed"></i></div></div>
+                    <div class="flex-grow-1" style="min-width:0">
+                        <div class="nd-eyebrow mb-2">Notera • Şarkı Kütüphanesi</div>
+                        <h1 class="mb-2">@Model.Title</h1>
+                        <div class="nd-artist">@Model.Artist</div>
+                    </div>
                 </div>
-
+                <dl class="nd-meta">
+                    <div><dt>Albüm</dt><dd>@(string.IsNullOrWhiteSpace(Model.Album) ? "Belirtilmemiş" : Model.Album)</dd></div>
+                    <div><dt>Eklenme Tarihi</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd></div>
+                </dl>
                 @if (!string.IsNullOrWhiteSpace(embedUrl))
                 {
-                    <div class="col-12 col-lg-5">
-                        <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
-                            <iframe src="@embedUrl"
-                                    title="@Model.Title - YouTube"
-                                    allowfullscreen></iframe>
-                        </div>
-                    </div>
+                    <a href="@embedUrl" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm mt-3"><i class="bi bi-youtube me-1"></i> YouTube'da Aç</a>
                 }
             </div>
+            @if (!string.IsNullOrWhiteSpace(embedUrl))
+            {
+                <div class="col-12 col-lg-5">
+                    <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
+                        <iframe src="@embedUrl" title="@Model.Title - YouTube" allowfullscreen></iframe>
+                    </div>
+                </div>
+            }
         </div>
-    </div>
+    </section>
 
     <!-- 3.1. Enstrüman Seçim Ekranı -->
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card nd-panel mb-4">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
             <h2 class="h5 mb-0">Enstrüman Seçimi</h2>
-            <span id="instrumentCountBadge" class="badge bg-light text-dark border">Yükleniyor...</span>
+            <span id="instrumentCountBadge" class="nd-count">Yükleniyor...</span>
         </div>
         <div class="card-body">
-            <div id="instrumentListState" class="text-muted small">
-                Şarkıya ait enstrümanlar yükleniyor...
+            <div id="instrumentListState" class="nd-state" role="status">
+                <i class="bi bi-music-note-list" aria-hidden="true"></i> Şarkıya ait enstrümanlar yükleniyor...
             </div>
             <div id="instrumentCardsContainer" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 d-none"></div>
         </div>
     </div>
 
     <!-- 3.2. MusicXML Nota Görselleştirme Alanı (OpenSheetMusicDisplay) -->
-    <div id="sheetViewerCard" class="card shadow-sm border-0 d-none">
+    <div id="sheetViewerCard" class="card nd-panel d-none">
         <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
                 <h2 class="h5 mb-0" id="selectedInstrumentTitle">Nota Görünümü</h2>
                 <small class="text-muted" id="selectedInstrumentKey"></small>
             </div>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Nota Kontrolleri">
-                <button type="button" class="btn btn-outline-secondary" id="zoomOutBtn" title="Uzaklaştır">-</button>
-                <button type="button" class="btn btn-outline-secondary" id="zoomResetBtn" title="Sıfırla">%100</button>
-                <button type="button" class="btn btn-outline-secondary" id="zoomInBtn" title="Yakınlaştır">+</button>
-                <button type="button" class="btn btn-outline-dark" id="toggleXmlBtn">MusicXML Kaynağı</button>
+            <div class="nd-controls" role="group" aria-label="Nota Kontrolleri">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomOutBtn" title="Uzaklaştır">-</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomResetBtn" title="Sıfırla">%100</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomInBtn" title="Yakınlaştır">+</button>
+                <button type="button" class="btn btn-sm btn-outline-dark" id="toggleXmlBtn">MusicXML Kaynağı</button>
             </div>
         </div>
         <div class="card-body">
@@ -107,7 +88,7 @@
 
             <div id="sheetErrorState" class="alert alert-warning d-none mb-0"></div>
 
-            <div id="osmdCanvas" class="border rounded bg-white p-3 overflow-auto"></div>
+            <div id="osmdCanvas" class=""></div>
 
             <div id="rawXmlContainer" class="mt-3 d-none">
                 <label class="form-label small text-muted fw-semibold">Ham MusicXML İçeriği</label>
@@ -174,10 +155,10 @@
                     }
 
                     const instruments = await response.json();
-                    instrumentCountBadge.textContent = `${instruments.length} Enstrüman`;
+                    instrumentCountBadge.textContent = `${instruments?.length ?? 0} Enstrüman`;
 
                     if (!instruments || instruments.length === 0) {
-                        instrumentListState.textContent = "Bu şarkı için henüz nota kaydı eklenmemiş.";
+                        instrumentListState.innerHTML = '<i class="bi bi-music-note-list" aria-hidden="true"></i><strong>Henüz nota eklenmemiş</strong><div class="small mt-1">Bu şarkının enstrüman notaları henüz kütüphanede bulunmuyor.</div>';
                         return;
                     }
 
@@ -193,26 +174,33 @@
                             ? item.imageUrl
                             : "/images/instruments/guitar.png";
 
-                        col.innerHTML = `
-                            <div class="card h-100 instrument-card border shadow-sm"
-                                 data-instrument-id="${item.instrumentId}"
-                                 style="cursor: pointer; transition: all 0.2s ease;">
-                                <div class="card-body d-flex align-items-center gap-3">
-                                    <img src="${imgSrc}"
-                                         alt="${item.instrumentName}"
-                                         class="rounded border bg-light p-1"
-                                         style="width: 56px; height: 56px; object-fit: contain;" />
-                                    <div class="flex-grow-1">
-                                        <h3 class="h6 mb-1">${item.instrumentName}</h3>
-                                        ${item.key ? `<span class="badge bg-secondary">Karar Sesi: ${item.key}</span>` : ""}
-                                    </div>
-                                    <span class="text-primary small fw-semibold">Notaları Aç &rarr;</span>
-                                </div>
-                            </div>
-                        `;
-
-                        const cardEl = col.querySelector(".instrument-card");
+                        const cardEl = document.createElement("button");
+                        cardEl.type = "button";
+                        cardEl.className = "instrument-card h-100 d-flex align-items-center gap-3";
+                        cardEl.dataset.instrumentId = item.instrumentId;
+                        cardEl.setAttribute("aria-pressed", "false");
+                        const img = document.createElement("img");
+                        img.src = imgSrc;
+                        img.alt = "";
+                        img.className = "nd-instrument-image";
+                        const info = document.createElement("span");
+                        info.className = "flex-grow-1";
+                        const name = document.createElement("span");
+                        name.className = "d-block fw-semibold";
+                        name.textContent = item.instrumentName;
+                        info.appendChild(name);
+                        if (item.key) {
+                            const key = document.createElement("span");
+                            key.className = "nd-key d-block";
+                            key.textContent = `Karar Sesi: ${item.key}`;
+                            info.appendChild(key);
+                        }
+                        const open = document.createElement("span");
+                        open.className = "nd-open";
+                        open.textContent = "Notaları Aç →";
+                        cardEl.append(img, info, open);
                         cardEl.addEventListener("click", () => selectInstrument(item));
+                        col.appendChild(cardEl);
                         instrumentCardsContainer.appendChild(col);
                     });
 
@@ -220,7 +208,7 @@
                     await selectInstrument(instruments[0]);
                 } catch (err) {
                     instrumentCountBadge.textContent = "Hata";
-                    instrumentListState.className = "text-danger small";
+                    instrumentListState.className = "nd-state text-danger";
                     instrumentListState.textContent = err.message || "Enstrümanlar yüklenirken hata oluştu.";
                 }
             }
@@ -233,9 +221,8 @@
                 // Aktif kart vurgusunu güncelle
                 document.querySelectorAll(".instrument-card").forEach((card) => {
                     const isSelected = Number(card.dataset.instrumentId) === item.instrumentId;
-                    card.classList.toggle("border-primary", isSelected);
-                    card.classList.toggle("border-2", isSelected);
-                    card.classList.toggle("bg-light", isSelected);
+                    card.classList.toggle("nd-selected", isSelected);
+                    card.setAttribute("aria-pressed", String(isSelected));
                 });
 
                 sheetViewerCard.classList.remove("d-none");
@@ -273,6 +260,7 @@
                     osmd.Zoom = currentZoom;
                     osmd.render();
                 } catch (err) {
+                    activeInstrumentId = null;
                     sheetErrorState.textContent = err.message || "Nota görselleştirilirken bir hata oluştu.";
                     sheetErrorState.classList.remove("d-none");
                 } finally {
