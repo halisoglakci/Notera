@@ -1,207 +1,346 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<style>
-    .notera-hero {
-        border-bottom: 1px solid #D1DBBD;
-        padding: 3rem 0;
-    }
+<div class="notera-home">
 
-    .notera-badge {
-        display: inline-block;
-        background-color: #D1DBBD;
-        color: #193441;
-        font-size: 0.85rem;
-        font-weight: 600;
-        padding: 0.35rem 0.75rem;
-        border-radius: 4px;
-    }
+    <!-- Ana sayfa karşılama alanı -->
+    <section class="nh-hero">
 
-    .btn-notera-primary {
-        background-color: #193441;
-        border-color: #193441;
-        color: #FCFFF5;
-    }
+        <div class="nh-hero-content">
 
-    .btn-notera-primary:hover,
-    .btn-notera-primary:focus {
-        background-color: #3E606F;
-        border-color: #3E606F;
-        color: #FCFFF5;
-    }
+            <div class="nh-eyebrow">
+                <i class="bi bi-music-note-beamed"></i>
+                NOTERA MÜZİK PLATFORMU
+            </div>
 
-    .btn-notera-outline {
-        background-color: transparent;
-        border: 1px solid #3E606F;
-        color: #193441;
-    }
-
-    .btn-notera-outline:hover,
-    .btn-notera-outline:focus {
-        background-color: #D1DBBD;
-        border-color: #3E606F;
-        color: #193441;
-    }
-
-    .notera-recognize-box {
-        background-color: #D1DBBD;
-        border: 1px solid #91AA9D;
-        border-radius: 8px;
-        padding: 2rem;
-    }
-
-    .notera-step-item {
-        border-left: 3px solid #91AA9D;
-        padding-left: 1rem;
-    }
-</style>
-
-<section class="notera-hero">
-    <div class="row align-items-center g-4">
-        <div class="col-12 col-lg-8">
-            <span class="notera-badge mb-3">Müzik Tanıma ve Enstrüman Nota Arşivi</span>
-            <h1 class="display-5 fw-bold mb-3" style="color: #193441;">
-                Dinlediğin müziği tanı, enstrüman notalarına doğrudan ulaş.
+            <h1>
+                Müziği keşfet,<br />
+                notalarına hayat ver.
             </h1>
-            <p class="lead mb-4" style="color: #3E606F;">
-                Notera; kısa ses kayıtlarıyla şarkıları tanımlayan, kütüphanedeki kayıtlarla eşleştiren ve
-                farklı enstrümanlara ait nota içeriklerini tek yerde sunan web platformudur.
+
+            <p>
+                Dinlediğin şarkıyı tanı, enstrümanını seç
+                ve müziği kendi yorumunla çal.
             </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="#muzigi-tani" class="btn btn-notera-primary btn-lg px-4">Müziği Tanı</a>
-                <a href="/Songs" class="btn btn-notera-outline btn-lg px-4">Şarkıları İncele</a>
+
+            <div class="nh-hero-actions">
+
+                <a href="#muzigi-tani" class="nh-btn-light">
+                    <i class="bi bi-soundwave"></i>
+                    Müziği Tanı
+                </a>
+
+                <a href="/Songs" class="nh-btn-outline">
+                    Şarkıları Keşfet
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
             </div>
-        </div>
-    </div>
-</section>
 
-<section class="py-4">
-    <div class="row g-4">
-        <div class="col-12 col-md-4">
-            <div class="notera-step-item">
-                <h2 class="h6 fw-bold mb-1">1. Şarkıyı Tanımla</h2>
-                <p class="small mb-0" style="color: #3E606F;">
-                    Kısa bir ses kaydı göndererek çalan eserin adını ve sanatçısını belirle.
-                </p>
+        </div>
+
+        <!-- Dekoratif plak tasarımı -->
+        <div class="nh-hero-art" aria-hidden="true">
+
+            <div class="nh-floating-note nh-note-one">
+                <i class="bi bi-music-note"></i>
             </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="notera-step-item">
-                <h2 class="h6 fw-bold mb-1">2. Arşivde Eşleştir</h2>
-                <p class="small mb-0" style="color: #3E606F;">
-                    Tanınan şarkının sistemdeki kaydını ve YouTube bağlantısını görüntüle.
-                </p>
-            </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="notera-step-item">
-                <h2 class="h6 fw-bold mb-1">3. Notalara Ulaş</h2>
-                <p class="small mb-0" style="color: #3E606F;">
-                    Şarkıya tanımlı enstrüman notalarını detay sayfası üzerinden incele.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
 
-<section id="muzigi-tani" class="py-3">
-    <div class="notera-recognize-box">
+            <div class="nh-record-cover">
 
-        <h2 class="h4 fw-bold mb-2" style="color: #193441;">
-            Müzik Tanıma Alanı
-        </h2>
+                <div class="nh-vinyl">
 
-        <p style="color: #3E606F;">
-            Bir ses dosyası yükleyerek dinlediğiniz şarkıyı tanıyın.
-        </p>
+                    <div class="nh-vinyl-center">
+                        <i class="bi bi-music-note-beamed"></i>
+                    </div>
 
-        <!-- Ses dosyası yükleme formu -->
-        <form id="recognitionForm">
-
-            <div class="mb-3">
-                <label for="audioFile" class="form-label fw-semibold">
-                    Ses Dosyası Seç
-                </label>
-
-                <input type="file" id="audioFile" name="audioFile" class="form-control"
-                       accept=".mp3,.wav,.ogg,.webm,.m4a,.aac,.mp4" required />
-
-                <div class="form-text">
-                    Maksimum dosya boyutu: 10 MB
                 </div>
+
             </div>
 
-            <button type="submit" id="recognizeButton" class="btn btn-notera-primary px-4">
-                Müziği Tanı
-            </button>
+            <div class="nh-floating-note nh-note-two">
+                <i class="bi bi-music-note-beamed"></i>
+            </div>
 
-        </form>
+        </div>
 
-        <!-- Mikrofon ile ses kaydı -->
-        <hr class="my-4" />
+    </section>
 
-        <div class="mb-3">
+    <!-- Müzik tanıma alanı -->
+    <section id="muzigi-tani" class="nh-recognition-section">
 
-            <h5 class="fw-bold" style="color: #193441;">
-                Mikrofon ile Müzik Tanı
-            </h5>
+        <div class="nh-section-heading">
 
-            <p style="color: #3E606F;">
-                Dinlediğiniz şarkıdan 10 saniyelik ses kaydı alın.
+            <h2>Müziği Tanı</h2>
+
+            <p>
+                Bir ses dosyası yükle veya mikrofonunu kullan.
             </p>
 
-            <button type="button" id="startRecordingButton" class="btn btn-notera-primary">
-                Kaydı Başlat
-            </button>
+        </div>
 
-            <button type="button" id="stopRecordingButton" class="btn btn-danger" disabled>
-                Kaydı Durdur
-            </button>
+        <div class="nh-recognition-grid">
 
-            <p id="recordingStatus" class="mt-2 mb-0" role="status">
-                Kayıt başlatılmadı.
-            </p>
+            <!-- Ses dosyası yükleme kartı -->
+            <div class="nh-card">
+
+                <div class="nh-card-heading">
+
+                    <div class="nh-card-icon">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                    </div>
+
+                    <div>
+                        <h3>Ses Dosyası Yükle</h3>
+                        <p>Cihazından bir ses dosyası seç.</p>
+                    </div>
+
+                </div>
+
+                <form id="recognitionForm" class="nh-upload-form">
+
+                    <div class="nh-upload-area">
+
+                        <i class="bi bi-file-earmark-music"></i>
+
+                        <label for="audioFile">
+                            Ses dosyası seç
+                        </label>
+
+                        <input type="file"
+                               id="audioFile"
+                               name="audioFile"
+                               class="form-control"
+                               accept=".mp3,.wav,.ogg,.webm,.m4a,.aac,.mp4"
+                               required />
+
+                        <small>
+                            MP3, WAV, M4A, AAC ve diğer desteklenen formatlar
+                        </small>
+
+                        <small>
+                            Maksimum dosya boyutu: 10 MB
+                        </small>
+
+                    </div>
+
+                    <button type="submit"
+                            id="recognizeButton"
+                            class="nh-btn-primary w-100">
+
+                        <i class="bi bi-search"></i>
+                        Müziği Tanı
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Mikrofon ile müzik tanıma kartı -->
+            <div class="nh-card">
+
+                <div class="nh-card-heading">
+
+                    <div class="nh-card-icon">
+                        <i class="bi bi-mic"></i>
+                    </div>
+
+                    <div>
+                        <h3>Mikrofon ile Tanı</h3>
+                        <p>10 saniyelik kısa bir ses kaydı al.</p>
+                    </div>
+
+                </div>
+
+                <div class="nh-microphone-area">
+
+                    <div class="nh-waveform" aria-hidden="true">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                    <p id="recordingStatus" role="status">
+                        Kayıt başlatılmadı.
+                    </p>
+
+                </div>
+
+                <div class="nh-recording-actions">
+
+                    <button type="button"
+                            id="startRecordingButton"
+                            class="nh-btn-primary">
+
+                        <i class="bi bi-record-circle"></i>
+                        Kaydı Başlat
+
+                    </button>
+
+                    <button type="button"
+                            id="stopRecordingButton"
+                            class="nh-btn-stop"
+                            disabled>
+
+                        <i class="bi bi-stop-circle"></i>
+                        Kaydı Durdur
+
+                    </button>
+
+                </div>
+
+            </div>
 
         </div>
 
         <!-- Müzik tanıma sonuç kartı -->
-        <div id="recognitionResult" class="card mt-4 d-none" style="background-color: #FCFFF5; border-color: #91AA9D;">
+        <div id="recognitionResult" class="nh-card nh-result-card d-none">
 
-            <div class="card-body">
+            <div class="nh-card-heading">
 
-                <h5 class="fw-bold mb-3" style="color: #193441;">
-                    Müzik Tanıma Sonucu
-                </h5>
-
-                <div id="resultSongInfo" class="d-none">
-
-                    <h3 id="resultTitle" class="fw-bold" style="color: #193441;">
-                    </h3>
-
-                    <p class="mb-1">
-                        <strong>Sanatçı:</strong>
-                        <span id="resultArtist"></span>
-                    </p>
-
-                    <p class="mb-3">
-                        <strong>Albüm:</strong>
-                        <span id="resultAlbum"></span>
-                    </p>
-
+                <div class="nh-card-icon">
+                    <i class="bi bi-music-note-list"></i>
                 </div>
 
-                <div id="resultMessage" class="alert mb-0" role="status">
+                <div>
+                    <h3>Müzik Tanıma Sonucu</h3>
+                    <p>Tanıma işleminin sonucu aşağıda yer almaktadır.</p>
                 </div>
-
-                <a id="songDetailsLink" class="btn btn-notera-primary mt-3 d-none">
-                    Şarkı Detayına Git
-                </a>
 
             </div>
+
+            <div id="resultSongInfo" class="d-none">
+
+                <div class="nh-result-song">
+
+                    <div class="nh-result-icon">
+                        <i class="bi bi-disc"></i>
+                    </div>
+
+                    <div>
+
+                        <h3 id="resultTitle"></h3>
+
+                        <p class="mb-1">
+                            <strong>Sanatçı:</strong>
+                            <span id="resultArtist"></span>
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Albüm:</strong>
+                            <span id="resultAlbum"></span>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="resultMessage"
+                 class="alert mb-0"
+                 role="status">
+            </div>
+
+            <a id="songDetailsLink"
+               class="nh-btn-primary mt-3 d-none">
+
+                Şarkı Detayına Git
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
         </div>
 
-    </div>
-</section>
+    </section>
+
+    <!-- Notera nasıl çalışır? -->
+    <section class="nh-how-section">
+
+        <div class="nh-section-heading">
+
+            <h2>Notera nasıl çalışır?</h2>
+
+            <p>
+                Üç basit adımda müzikten notalara ulaş.
+            </p>
+
+        </div>
+
+        <div class="nh-steps-grid">
+
+            <div class="nh-step-card">
+
+                <div class="nh-step-icon">
+                    <i class="bi bi-soundwave"></i>
+                </div>
+
+                <span class="nh-step-number">ADIM 01</span>
+
+                <h3>Şarkıyı Tanımla</h3>
+
+                <p>
+                    Kısa bir ses kaydıyla dinlediğin şarkının
+                    adını ve sanatçısını keşfet.
+                </p>
+
+            </div>
+
+            <div class="nh-step-card">
+
+                <div class="nh-step-icon">
+                    <i class="bi bi-collection"></i>
+                </div>
+
+                <span class="nh-step-number">ADIM 02</span>
+
+                <h3>Arşivde Eşleştir</h3>
+
+                <p>
+                    Tanınan şarkının Notera kütüphanesindeki
+                    kaydına ve şarkı bilgilerine ulaş.
+                </p>
+
+            </div>
+
+            <div class="nh-step-card">
+
+                <div class="nh-step-icon">
+                    <i class="bi bi-music-note-list"></i>
+                </div>
+
+                <span class="nh-step-number">ADIM 03</span>
+
+                <h3>Notaları Gör</h3>
+
+                <p>
+                    Enstrümanını seç, şarkının notalarını
+                    görüntüle ve çalmaya başla.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
 
 <script src="/js/recognition.js" defer></script>

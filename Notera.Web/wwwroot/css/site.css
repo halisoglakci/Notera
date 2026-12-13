@@ -456,3 +456,597 @@ body {
 .notera-detail #osmdCanvas { min-height:100px; border:1px solid #e0e7e3; border-radius:12px; background:#fff; padding:1rem; overflow:auto; }
 .notera-detail .nd-controls { display:flex; flex-wrap:wrap; gap:.4rem; }
 .notera-detail .nd-controls .btn { border-radius:9px; }
+
+
+
+/* =========================================
+   NOTERA - ANA SAYFA TASARIMI
+   ========================================= */
+
+.notera-home {
+    padding: 2.5rem 0 3rem;
+    color: #193441;
+}
+
+/* Karşılama alanı */
+
+.nh-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 340px;
+    padding: 3rem;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(
+        120deg,
+        #193441 0%,
+        #24515c 55%,
+        #367c7b 100%
+    );
+    color: #ffffff;
+    box-shadow: 0 12px 30px rgba(25, 52, 65, 0.10);
+}
+
+.nh-hero-content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+}
+
+.nh-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b7e4d7;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 1.25rem;
+}
+
+.nh-hero h1 {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    margin-bottom: 1.25rem;
+}
+
+.nh-hero-content > p {
+    max-width: 460px;
+    color: #d6e8e7;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+}
+
+.nh-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Butonlar */
+
+.nh-btn-light,
+.nh-btn-outline,
+.nh-btn-primary,
+.nh-btn-stop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nh-btn-light {
+    background: #ffffff;
+    color: #193441;
+    border: 1px solid #ffffff;
+}
+
+.nh-btn-light:hover {
+    background: #e4f3ed;
+    color: #193441;
+    transform: translateY(-2px);
+}
+
+.nh-btn-outline {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.nh-btn-outline:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.nh-btn-primary {
+    background: #193441;
+    color: #ffffff;
+    border: 1px solid #193441;
+}
+
+.nh-btn-primary:hover:not(:disabled) {
+    background: #28665f;
+    border-color: #28665f;
+    color: #ffffff;
+}
+
+.nh-btn-stop {
+    background: #fce9e9;
+    color: #b34444;
+    border: 1px solid #efd0d0;
+}
+
+.nh-btn-stop:hover:not(:disabled) {
+    background: #f5cccc;
+    color: #a12d2d;
+}
+
+.nh-btn-primary:disabled,
+.nh-btn-stop:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Dekoratif plak */
+
+.nh-hero-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34%;
+    min-height: 270px;
+}
+
+.nh-record-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 250px;
+    height: 250px;
+    border-radius: 26px;
+    background: linear-gradient(
+        145deg,
+        #91c7b4,
+        #38786f 60%,
+        #244e52
+    );
+    transform: rotate(8deg);
+    box-shadow: 15px 20px 35px rgba(0, 0, 0, 0.22);
+    transition: transform 0.4s ease;
+}
+
+.nh-record-cover:hover {
+    transform: rotate(0deg) scale(1.04);
+}
+
+.nh-vinyl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        #17333d 0px,
+        #17333d 4px,
+        #29464e 5px,
+        #17333d 7px
+    );
+    box-shadow: 4px 7px 15px rgba(0, 0, 0, 0.25);
+}
+
+.nh-vinyl-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #91c7b4, #398c7a);
+    color: white;
+    font-size: 2rem;
+    border: 5px solid #24464c;
+}
+
+.nh-floating-note {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.16);
+    font-size: 3rem;
+}
+
+.nh-note-one {
+    top: -10px;
+    left: 0;
+    transform: rotate(-15deg);
+}
+
+.nh-note-two {
+    bottom: -5px;
+    right: 0;
+    transform: rotate(15deg);
+}
+
+/* Bölüm başlıkları */
+
+.nh-recognition-section,
+.nh-how-section {
+    margin-top: 2.5rem;
+}
+
+.nh-recognition-section {
+    scroll-margin-top: 30px;
+}
+
+.nh-section-heading {
+    margin-bottom: 1.25rem;
+}
+
+.nh-section-heading h2 {
+    font-size: 1.6rem;
+    font-weight: 750;
+    color: #193441;
+    margin-bottom: 0.35rem;
+}
+
+.nh-section-heading p {
+    color: #74827e;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* Müzik tanıma kartları */
+
+.nh-recognition-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.nh-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.75rem;
+    background: #ffffff;
+    border: 1px solid #e1e8e3;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(25, 52, 65, 0.035);
+}
+
+.nh-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+}
+
+.nh-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: #e5f3ec;
+    color: #28796a;
+    font-size: 1.5rem;
+}
+
+.nh-card-heading h3 {
+    color: #193441;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.nh-card-heading p {
+    color: #74827e;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* Dosya yükleme alanı */
+
+.nh-upload-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 1rem;
+}
+
+.nh-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 200px;
+    padding: 1.5rem;
+    border: 1.5px dashed #b2ccc0;
+    border-radius: 12px;
+    background: #f5f9f6;
+    text-align: center;
+}
+
+.nh-upload-area > i {
+    font-size: 2rem;
+    color: #438c7b;
+    margin-bottom: 0.5rem;
+}
+
+.nh-upload-area label {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.nh-upload-area input {
+    max-width: 100%;
+    margin-bottom: 0.75rem;
+    border-color: #d6e3dc;
+    font-size: 0.85rem;
+}
+
+.nh-upload-area small {
+    display: block;
+    color: #74827e;
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+/* Mikrofon alanı */
+
+.nh-microphone-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 200px;
+    padding: 1.5rem;
+    background: #f5f9f6;
+    border: 1px solid #e0ebe4;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.nh-waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 90px;
+    margin-bottom: 1rem;
+}
+
+.nh-waveform span {
+    width: 6px;
+    height: 20px;
+    border-radius: 10px;
+    background: #91bfb1;
+}
+
+.nh-waveform span:nth-child(3n) {
+    height: 48px;
+}
+
+.nh-waveform span:nth-child(4n) {
+    height: 65px;
+}
+
+.nh-waveform span:nth-child(5n) {
+    height: 35px;
+}
+
+.nh-waveform span:nth-child(7n) {
+    height: 80px;
+    background: #4e9a86;
+}
+
+.nh-waveform span:nth-child(8) {
+    height: 90px;
+    background: #367f6e;
+}
+
+.nh-microphone-area p {
+    color: #647b72;
+    font-size: 0.85rem;
+    text-align: center;
+    margin: 0;
+}
+
+.nh-recording-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.nh-recording-actions button {
+    flex: 1;
+}
+
+/* Müzik tanıma sonucu */
+
+.nh-result-card {
+    margin-top: 1.5rem;
+}
+
+.nh-result-song {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 14px;
+    background: #f0f7f2;
+    margin-bottom: 1rem;
+}
+
+.nh-result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 85px;
+    height: 85px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #193441, #367c7b);
+    color: #ffffff;
+    font-size: 2.75rem;
+}
+
+.nh-result-song h3 {
+    font-size: 1.5rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.nh-result-card > a {
+    align-self: flex-start;
+}
+
+/* Notera nasıl çalışır? */
+
+.nh-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.nh-step-card {
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #e1e8e3;
+    border-radius: 16px;
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.nh-step-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(25, 52, 65, 0.08);
+}
+
+.nh-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #e5f3ec;
+    color: #28796a;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.nh-step-number {
+    display: block;
+    color: #438c7b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.5rem;
+}
+
+.nh-step-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.nh-step-card p {
+    color: #74827e;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Responsive tasarım */
+
+@media (max-width: 991px) {
+
+    .nh-hero {
+        padding: 2rem;
+    }
+
+    .nh-record-cover {
+        width: 200px;
+        height: 200px;
+    }
+
+    .nh-vinyl {
+        width: 160px;
+        height: 160px;
+    }
+
+    .nh-vinyl-center {
+        width: 55px;
+        height: 55px;
+        font-size: 1.5rem;
+    }
+
+    .nh-card {
+        padding: 1.25rem;
+    }
+
+    .nh-recording-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .notera-home {
+        padding-top: 1.25rem;
+    }
+
+    .nh-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.75rem;
+        gap: 1.5rem;
+    }
+
+    .nh-hero-art {
+        width: 100%;
+        min-height: 220px;
+    }
+
+    .nh-hero h1 {
+        font-size: 2.2rem;
+    }
+
+    .nh-recognition-grid,
+    .nh-steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nh-hero-actions a {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .notera-home *,
+    .notera-home *::before,
+    .notera-home *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
