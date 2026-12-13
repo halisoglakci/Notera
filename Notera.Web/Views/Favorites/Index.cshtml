@@ -1,0 +1,104 @@
+@model IEnumerable<Notera.Web.Models.Favorite>
+
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-heart-fill text-danger me-2"></i>Favorilerim</h1>
+            <p class="text-muted mb-0">Favorilerinize eklediğiniz şarkılar ve nota dizilimleri</p>
+        </div>
+        <a href="/Songs" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-music-note-list me-1"></i> Şarkı Kütüphanesine Git
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div id="emptyFavoritesState" class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-heart fs-1 text-muted d-block mb-3"></i>
+                <h2 class="h5">Henüz favori şarkınız yok</h2>
+                <p class="text-muted mb-3">Şarkı detay sayfalarından beğendiğiniz parçaları favorilerinize ekleyebilirsiniz.</p>
+                <a href="/Songs" class="btn btn-dark">Şarkıları Keşfet</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div id="favoritesGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var fav in Model)
+            {
+                <div class="col" id="fav-card-@fav.SongId">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h2 class="h5 card-title mb-0">
+                                    <a href="/Songs/Details/@fav.SongId" class="text-decoration-none text-dark">
+                                        @fav.Song.Title
+                                    </a>
+                                </h2>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger remove-fav-btn"
+                                        data-song-id="@fav.SongId"
+                                        title="Favorilerden Çıkar">
+                                    <i class="bi bi-heart-fill"></i>
+                                </button>
+                            </div>
+                            <p class="text-muted mb-2">@fav.Song.Artist</p>
+                            @if (!string.IsNullOrWhiteSpace(fav.Song.Album))
+                            {
+                                <p class="small text-secondary mb-2">
+                                    <i class="bi bi-disc me-1"></i>@fav.Song.Album
+                                </p>
+                            }
+                            <div class="mt-auto pt-3 d-flex justify-content-between align-items-center border-top">
+                                <small class="text-muted">
+                                    @fav.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                                </small>
+                                <a href="/Songs/Details/@fav.SongId" class="btn btn-sm btn-dark">
+                                    Notaları Gör →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".remove-fav-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const songId = btn.dataset.songId;
+                btn.disabled = true;
+
+                try {
+                    const response = await fetch(`/api/favorites/${songId}`, {
+                        method: "DELETE"
+                    });
+
+                    if (response.ok) {
+                        const card = document.getElementById(`fav-card-${songId}`);
+                        if (card) card.remove();
+
+                        const grid = document.getElementById("favoritesGrid");
+                        if (grid && grid.children.length === 0) {
+                            location.reload();
+                        }
+                    } else {
+                        alert("Favoriden çıkarılırken bir hata oluştu.");
+                        btn.disabled = false;
+                    }
+                } catch {
+                    alert("Sunucuya bağlanılamadı.");
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+}

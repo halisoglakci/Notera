@@ -36,10 +36,28 @@
                     <div><dt>Albüm</dt><dd>@(string.IsNullOrWhiteSpace(Model.Album) ? "Belirtilmemiş" : Model.Album)</dd></div>
                     <div><dt>Eklenme Tarihi</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd></div>
                 </dl>
-                @if (!string.IsNullOrWhiteSpace(embedUrl))
-                {
-                    <a href="@embedUrl" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm mt-3"><i class="bi bi-youtube me-1"></i> YouTube'da Aç</a>
-                }
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (!string.IsNullOrWhiteSpace(embedUrl))
+                    {
+                        <a href="@embedUrl" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm">
+                            <i class="bi bi-youtube me-1"></i> YouTube'da Aç
+                        </a>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <button type="button" id="favoriteToggleBtn" class="btn btn-outline-danger btn-sm">
+                            <i id="favoriteToggleIcon" class="bi bi-heart me-1"></i>
+                            <span id="favoriteToggleText">Favorilere Ekle</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login?ReturnUrl=/Songs/Details/@Model.Id" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-heart me-1"></i> Favorilere Eklemek İçin Giriş Yap
+                        </a>
+                    }
+                </div>
             </div>
             @if (!string.IsNullOrWhiteSpace(embedUrl))
             {
@@ -119,6 +137,55 @@
             let osmd = null;
             let currentZoom = 1.0;
             let activeInstrumentId = null;
+
+            // Favori durumu kontrolü ve ekleme/çıkarma işlemi
+            const favoriteToggleBtn = document.getElementById("favoriteToggleBtn");
+            if (favoriteToggleBtn) {
+                const favoriteToggleIcon = document.getElementById("favoriteToggleIcon");
+                const favoriteToggleText = document.getElementById("favoriteToggleText");
+                let isFavorite = false;
+
+                function updateFavoriteButtonUI(favState) {
+                    isFavorite = favState;
+                    if (isFavorite) {
+                        favoriteToggleBtn.classList.remove("btn-outline-danger");
+                        favoriteToggleBtn.classList.add("btn-danger");
+                        favoriteToggleIcon.className = "bi bi-heart-fill me-1";
+                        favoriteToggleText.textContent = "Favorilerde";
+                    } else {
+                        favoriteToggleBtn.classList.remove("btn-danger");
+                        favoriteToggleBtn.classList.add("btn-outline-danger");
+                        favoriteToggleIcon.className = "bi bi-heart me-1";
+                        favoriteToggleText.textContent = "Favorilere Ekle";
+                    }
+                }
+
+                try {
+                    const checkRes = await fetch(`/api/favorites/check/${songId}`);
+                    if (checkRes.ok) {
+                        const checkData = await checkRes.json();
+                        updateFavoriteButtonUI(checkData.isFavorite);
+                    }
+                } catch (e) {
+                    console.error("Favori durumu kontrol edilemedi:", e);
+                }
+
+                favoriteToggleBtn.addEventListener("click", async () => {
+                    favoriteToggleBtn.disabled = true;
+                    try {
+                        const method = isFavorite ? "DELETE" : "POST";
+                        const res = await fetch(`/api/favorites/${songId}`, { method });
+                        if (res.ok) {
+                            const data = await res.json();
+                            updateFavoriteButtonUI(data.isFavorite);
+                        }
+                    } catch (e) {
+                        console.error("Favori işlemi başarısız:", e);
+                    } finally {
+                        favoriteToggleBtn.disabled = false;
+                    }
+                });
+            }
 
             // Zoom ve XML kaynağı butonları
             document.getElementById("zoomInBtn").addEventListener("click", () => {

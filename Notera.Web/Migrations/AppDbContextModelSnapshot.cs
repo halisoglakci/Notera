@@ -218,6 +218,34 @@ namespace Notera.Web.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Notera.Web.Models.Favorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SongId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SongId");
+
+                    b.HasIndex("UserId", "SongId")
+                        .IsUnique();
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("Notera.Web.Models.Instrument", b =>
                 {
                     b.Property<int>("Id")
@@ -356,6 +384,25 @@ namespace Notera.Web.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Notera.Web.Models.Favorite", b =>
+                {
+                    b.HasOne("Notera.Web.Models.Song", "Song")
+                        .WithMany("Favorites")
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Notera.Web.Models.ApplicationUser", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Song");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Notera.Web.Models.Note", b =>
                 {
                     b.HasOne("Notera.Web.Models.Instrument", "Instrument")
@@ -375,6 +422,11 @@ namespace Notera.Web.Migrations
                     b.Navigation("Song");
                 });
 
+            modelBuilder.Entity("Notera.Web.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("Favorites");
+                });
+
             modelBuilder.Entity("Notera.Web.Models.Instrument", b =>
                 {
                     b.Navigation("Notes");
@@ -382,6 +434,8 @@ namespace Notera.Web.Migrations
 
             modelBuilder.Entity("Notera.Web.Models.Song", b =>
                 {
+                    b.Navigation("Favorites");
+
                     b.Navigation("Notes");
                 });
 #pragma warning restore 612, 618
