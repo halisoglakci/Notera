@@ -7,6 +7,9 @@ using Notera.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Notera.Web.Models;
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // PostgreSQL DbContext Bağlantısı
@@ -34,6 +37,31 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
+// Mobil uygulama için JWT Authentication
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("JWT anahtarı bulunamadı.");
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Convert.FromBase64String(jwtKey)),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
 // Web oturumu için Cookie yapılandırması
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -46,6 +74,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
+
+// Mobil uygulama JWT token üretim servisi
+builder.Services.AddScoped<JwtService>();
 
 // AudD Ortak Müzik Tanıma Servisi ve HttpClient
 builder.Services.AddHttpClient<IAudDService, AudDService>(client =>
