@@ -25,7 +25,9 @@
         <div class="row g-4 align-items-center">
             <div class="@(embedUrl != null ? "col-12 col-lg-7" : "col-12")">
                 <div class="d-flex align-items-center gap-3 gap-md-4">
-                    <div class="nd-cover" aria-hidden="true"><div class="nd-disc"><i class="bi bi-music-note-beamed"></i></div></div>
+                    <div class="nd-cover" aria-hidden="true">
+                        <div class="nd-disc"><i class="bi bi-music-note-beamed"></i></div>
+                    </div>
                     <div class="flex-grow-1" style="min-width:0">
                         <div class="nd-eyebrow mb-2">Notera • Şarkı Kütüphanesi</div>
                         <h1 class="mb-2">@Model.Title</h1>
@@ -33,8 +35,14 @@
                     </div>
                 </div>
                 <dl class="nd-meta">
-                    <div><dt>Albüm</dt><dd>@(string.IsNullOrWhiteSpace(Model.Album) ? "Belirtilmemiş" : Model.Album)</dd></div>
-                    <div><dt>Eklenme Tarihi</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd></div>
+                    <div>
+                        <dt>Albüm</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.Album) ? "Belirtilmemiş" : Model.Album)</dd>
+                    </div>
+                    <div>
+                        <dt>Eklenme Tarihi</dt>
+                        <dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                    </div>
                 </dl>
                 <div class="d-flex flex-wrap gap-2 mt-3">
                     @if (!string.IsNullOrWhiteSpace(embedUrl))
@@ -62,7 +70,7 @@
             @if (!string.IsNullOrWhiteSpace(embedUrl))
             {
                 <div class="col-12 col-lg-5">
-                    <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
+                    <div class="nd-video rounded overflow-hidden shadow-sm">
                         <iframe src="@embedUrl" title="@Model.Title - YouTube" allowfullscreen></iframe>
                     </div>
                 </div>
@@ -92,9 +100,12 @@
                 <small class="text-muted" id="selectedInstrumentKey"></small>
             </div>
             <div class="nd-controls" role="group" aria-label="Nota Kontrolleri">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomOutBtn" title="Uzaklaştır">-</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomResetBtn" title="Sıfırla">%100</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomInBtn" title="Yakınlaştır">+</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomOutBtn"
+                        title="Uzaklaştır">-</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomResetBtn"
+                        title="Sıfırla">%100</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomInBtn"
+                        title="Yakınlaştır">+</button>
                 <button type="button" class="btn btn-sm btn-outline-dark" id="toggleXmlBtn">MusicXML Kaynağı</button>
             </div>
         </div>
@@ -110,7 +121,8 @@
 
             <div id="rawXmlContainer" class="mt-3 d-none">
                 <label class="form-label small text-muted fw-semibold">Ham MusicXML İçeriği</label>
-                <pre id="rawXmlContent" class="bg-light border rounded p-3 small mb-0" style="max-height: 260px; overflow-y: auto;"></pre>
+                <pre id="rawXmlContent" class="bg-light border rounded p-3 small mb-0"
+                     style="max-height: 260px; overflow-y: auto;"></pre>
             </div>
         </div>
     </div>
@@ -188,25 +200,35 @@
             }
 
             // Zoom ve XML kaynağı butonları
-            document.getElementById("zoomInBtn").addEventListener("click", () => {
+            function updateZoom() {
                 if (!osmd) return;
-                currentZoom = Math.min(1.8, +(currentZoom + 0.1).toFixed(1));
+
                 osmd.Zoom = currentZoom;
                 osmd.render();
+
+                document.getElementById("zoomResetBtn").textContent =
+                    `%${Math.round(currentZoom * 100)}`;
+            }
+
+            document.getElementById("zoomInBtn").addEventListener("click", () => {
+                if (!osmd) return;
+
+                currentZoom = Math.min(1.8, +(currentZoom + 0.1).toFixed(1));
+                updateZoom();
             });
 
             document.getElementById("zoomOutBtn").addEventListener("click", () => {
                 if (!osmd) return;
+
                 currentZoom = Math.max(0.6, +(currentZoom - 0.1).toFixed(1));
-                osmd.Zoom = currentZoom;
-                osmd.render();
+                updateZoom();
             });
 
             document.getElementById("zoomResetBtn").addEventListener("click", () => {
                 if (!osmd) return;
+
                 currentZoom = 1.0;
-                osmd.Zoom = currentZoom;
-                osmd.render();
+                updateZoom();
             });
 
             document.getElementById("toggleXmlBtn").addEventListener("click", () => {

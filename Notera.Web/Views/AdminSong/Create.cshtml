@@ -1,0 +1,149 @@
+
+@model Notera.Web.ViewModels.SongFormViewModel
+
+@{
+    ViewData["Title"] = "Şarkı Ekle";
+    Layout = "_AdminLayout";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item">
+            <a asp-controller="AdminSong"
+               asp-action="Index"
+               class="text-decoration-none">
+                Şarkılar
+            </a>
+        </li>
+        <li class="breadcrumb-item active"
+            aria-current="page">
+            Şarkı Ekle
+        </li>
+    </ol>
+</nav>
+
+<h1 class="admin-page-title">Şarkı Ekle</h1>
+
+<p class="admin-page-description">
+    Müzik kütüphanesine yeni bir şarkı ekleyin.
+</p>
+
+<div class="d-flex justify-content-center py-4">
+
+    <div class="admin-panel shadow-sm p-4 p-md-5 w-100"
+         style="max-width: 720px; border-radius: 18px;">
+
+        <div class="text-center mb-4">
+
+            <div class="d-inline-flex align-items-center justify-content-center
+                        rounded-circle mb-3"
+                 style="width: 64px; height: 64px;
+                        background: #e8eff0; color: #395966;">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="30" height="30"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 8v8M8 12h8"/>
+                </svg>
+
+            </div>
+
+            <h2 class="admin-page-title fs-4">
+                Yeni Şarkı Bilgileri
+            </h2>
+
+        </div>
+
+        <form asp-controller="AdminSong"
+              asp-action="Create"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Title"
+                           class="form-label"></label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Şarkı adını girin" />
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Artist"
+                           class="form-label"></label>
+                    <input asp-for="Artist"
+                           class="form-control"
+                           placeholder="Sanatçı adını girin" />
+                    <span asp-validation-for="Artist"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Album"
+                           class="form-label"></label>
+                    <input asp-for="Album"
+                           class="form-control"
+                           placeholder="Albüm adını girin" />
+                    <span asp-validation-for="Album"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="YoutubeUrl"
+                           class="form-label"></label>
+                    <input asp-for="YoutubeUrl"
+                           class="form-control"
+                           placeholder="https://www.youtube.com/..." />
+                    <span asp-validation-for="YoutubeUrl"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+
+                <a asp-controller="AdminSong"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary flex-fill py-2">
+                    İptal
+                </a>
+
+                <button type="submit"
+                        class="btn btn-admin flex-fill py-2">
+                    Şarkıyı Ekle
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        window.addEventListener("load", function () {
+            document.querySelectorAll(
+                "#Title, #Artist, #Album, #YoutubeUrl"
+            ).forEach(input => {
+                input.removeAttribute("maxlength");
+            });
+        });
+    </script>
+}

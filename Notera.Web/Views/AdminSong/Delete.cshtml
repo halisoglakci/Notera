@@ -1,0 +1,98 @@
+@model Notera.Web.Models.Song
+
+@{
+    ViewData["Title"] = "Şarkı Sil";
+    Layout = "_AdminLayout";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item">
+            <a asp-controller="AdminSong" asp-action="Index" class="text-decoration-none">
+                Şarkılar
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            Şarkı Sil
+        </li>
+    </ol>
+</nav>
+
+<h1 class="admin-page-title">Şarkı Sil</h1>
+
+<p class="admin-page-description">
+    Silmek istediğiniz şarkının bilgilerini kontrol edin.
+</p>
+
+<div class="d-flex justify-content-center py-4">
+
+    <div class="admin-panel shadow-sm p-4 p-md-5 w-100" style="max-width: 540px; border-radius: 18px;">
+
+        <div class="text-center mb-4">
+
+            <div class="d-inline-flex align-items-center justify-content-center
+                rounded-circle bg-danger bg-opacity-10 text-danger mb-3" style="width: 64px; height: 64px;">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                    <path d="M10 10v6M14 10v6" />
+                </svg>
+
+            </div>
+
+            <h2 class="admin-page-title fs-4">
+                Şarkıyı silmek istiyor musunuz?
+            </h2>
+
+            <p class="text-muted mb-0">
+                Bu şarkıya ait tüm nota ve favori kayıtları da
+                kalıcı olarak silinecektir.
+                Bu işlem geri alınamaz.
+            </p>
+
+        </div>
+
+        <div class="bg-light rounded-3 p-3 mb-4">
+
+            <dl class="row mb-0">
+
+                <dt class="col-5 text-muted">Şarkı ID</dt>
+                <dd class="col-7 text-end text-break">@Model.Id</dd>
+
+                <dt class="col-5 text-muted">Şarkı Adı</dt>
+                <dd class="col-7 text-end text-break">@Model.Title</dd>
+
+                <dt class="col-5 text-muted">Sanatçı</dt>
+                <dd class="col-7 text-end text-break">@Model.Artist</dd>
+
+                <dt class="col-5 text-muted">Albüm</dt>
+                <dd class="col-7 text-end text-break mb-0">
+                    @(Model.Album ?? "-")
+                </dd>
+
+            </dl>
+
+        </div>
+
+        <form asp-controller="AdminSong" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+
+                <a asp-controller="AdminSong" asp-action="Index" class="btn btn-outline-secondary flex-fill py-2">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-danger flex-fill py-2">
+                    Şarkıyı Sil
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

@@ -1,0 +1,236 @@
+:root {
+    --admin-dark: #193441;
+    --admin-primary: #3E606F;
+    --admin-muted: #91AA9D;
+    --admin-border: #D1DBBD;
+    --admin-light: #FCFFF5;
+}
+
+body {
+    margin: 0;
+    background-color: #f4f7f1;
+    color: var(--admin-dark);
+    font-family: system-ui, sans-serif;
+}
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background-color: var(--admin-dark);
+    color: var(--admin-light);
+    padding: 24px 16px;
+}
+
+.admin-brand {
+    padding: 0 12px 24px;
+    border-bottom: 1px solid var(--admin-primary);
+    margin-bottom: 24px;
+}
+
+.admin-brand h3 {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.admin-brand small {
+    color: var(--admin-muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    color: var(--admin-border);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.admin-menu a:hover,
+.admin-menu a.active {
+    background-color: var(--admin-primary);
+    color: var(--admin-light);
+}
+
+.admin-menu i {
+    font-size: 18px;
+}
+
+.admin-menu hr {
+    border-color: var(--admin-muted);
+}
+
+/* Main content */
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 70px;
+    padding: 16px 32px;
+    background-color: white;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--admin-primary);
+    overflow-wrap: anywhere;
+}
+
+.admin-content {
+    padding: 32px;
+}
+
+/* Dashboard */
+
+.admin-page-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.admin-page-description {
+    color: var(--admin-primary);
+    margin-bottom: 28px;
+}
+
+.admin-stat-card {
+    height: 100%;
+    background-color: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(25, 52, 65, 0.05);
+}
+
+.admin-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: #eaf0e5;
+    color: var(--admin-primary);
+    border-radius: 12px;
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.admin-stat-value {
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.admin-stat-label {
+    color: var(--admin-primary);
+}
+
+.admin-panel {
+    background-color: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 24px;
+}
+
+.btn-admin {
+    background-color: var(--admin-primary);
+    color: white;
+    border: 1px solid var(--admin-primary);
+}
+
+.btn-admin:hover,
+.btn-admin:focus {
+    background-color: var(--admin-dark);
+    color: white;
+}
+
+/* Responsive design */
+
+@media (max-width: 767.98px) {
+    .admin-wrapper {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        padding: 16px;
+    }
+
+    .admin-brand {
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+
+    .admin-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .admin-menu a {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .admin-menu hr {
+        display: none;
+    }
+
+    .admin-topbar {
+        padding: 16px;
+        flex-wrap: wrap;
+    }
+
+    .admin-content {
+        padding: 20px 16px;
+    }
+
+    .admin-page-title {
+        font-size: 24px;
+    }
+}
+
+/* Yönetici paneli - Şarkı tablosu */
+
+.admin-song-table {
+    width: 100%;
+    table-layout: fixed;
+    min-width: 850px;
+}
+
+.admin-table-truncate {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-song-table td:last-child {
+    white-space: nowrap;
+}

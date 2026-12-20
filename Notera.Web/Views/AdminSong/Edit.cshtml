@@ -1,0 +1,147 @@
+
+@model Notera.Web.ViewModels.SongFormViewModel
+
+@{
+    ViewData["Title"] = "Şarkı Düzenle";
+    Layout = "_AdminLayout";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item">
+            <a asp-controller="AdminSong"
+               asp-action="Index"
+               class="text-decoration-none">
+                Şarkılar
+            </a>
+        </li>
+        <li class="breadcrumb-item active"
+            aria-current="page">
+            Şarkı Düzenle
+        </li>
+    </ol>
+</nav>
+
+<h1 class="admin-page-title">Şarkı Düzenle</h1>
+
+<p class="admin-page-description">
+    Şarkının mevcut bilgilerini güncelleyin.
+</p>
+
+<div class="d-flex justify-content-center py-4">
+
+    <div class="admin-panel shadow-sm p-4 p-md-5 w-100"
+         style="max-width: 720px; border-radius: 18px;">
+
+        <div class="text-center mb-4">
+
+            <div class="d-inline-flex align-items-center justify-content-center
+                        rounded-circle mb-3"
+                 style="width: 64px; height: 64px;
+                        background: #e8eff0; color: #395966;">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="30" height="30"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/>
+                </svg>
+
+            </div>
+
+            <h2 class="admin-page-title fs-4">
+                Şarkı Bilgileri
+            </h2>
+
+        </div>
+
+        <form asp-controller="AdminSong"
+              asp-action="Edit"
+              asp-route-id="@ViewBag.SongId"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Title"
+                           class="form-label"></label>
+                    <input asp-for="Title"
+                           class="form-control" />
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Artist"
+                           class="form-label"></label>
+                    <input asp-for="Artist"
+                           class="form-control" />
+                    <span asp-validation-for="Artist"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Album"
+                           class="form-label"></label>
+                    <input asp-for="Album"
+                           class="form-control" />
+                    <span asp-validation-for="Album"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="YoutubeUrl"
+                           class="form-label"></label>
+                    <input asp-for="YoutubeUrl"
+                           class="form-control"
+                           placeholder="https://www.youtube.com/..." />
+                    <span asp-validation-for="YoutubeUrl"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+
+                <a asp-controller="AdminSong"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary flex-fill py-2">
+                    İptal
+                </a>
+
+                <button type="submit"
+                        class="btn btn-admin flex-fill py-2">
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        window.addEventListener("load", function () {
+            document.querySelectorAll(
+                "#Title, #Artist, #Album, #YoutubeUrl"
+            ).forEach(input => {
+                input.removeAttribute("maxlength");
+            });
+        });
+    </script>
+}

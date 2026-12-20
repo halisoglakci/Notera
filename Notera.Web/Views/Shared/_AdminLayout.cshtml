@@ -1,0 +1,86 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Notera Admin</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="admin-wrapper">
+
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <h3>Notera</h3>
+                <small>YÖNETİCİ PANELİ</small>
+            </div>
+
+            <nav class="admin-menu">
+
+                <a asp-controller="Admin" asp-action="Index"
+                   class="@(currentController == "Admin" ? "active" : "")">
+                    <i class="bi bi-grid"></i>
+                    Genel Bakış
+                </a>
+
+                <a href="/Admin/Songs"
+                   class="@(currentController == "AdminSong" ? "active" : "")">
+                    <i class="bi bi-music-note-beamed"></i>
+                    Şarkılar
+                </a>
+
+                <a href="/Admin/Instruments"
+                   class="@(currentController == "AdminInstrument" ? "active" : "")">
+                    <i class="bi bi-music-note-list"></i>
+                    Enstrümanlar
+                </a>
+
+                <a href="/Admin/Notes"
+                   class="@(currentController == "AdminNote" ? "active" : "")">
+                    <i class="bi bi-file-earmark-music"></i>
+                    Notalar
+                </a>
+
+                <hr />
+
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    Siteye Dön
+                </a>
+
+            </nav>
+        </aside>
+
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <span>İçerik Yönetimi</span>
+
+                <div class="admin-user">
+                    <i class="bi bi-person-circle"></i>
+                    @User.Identity?.Name
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

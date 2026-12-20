@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "Yönetici Paneli";
+    Layout = "_AdminLayout";
+}
+
+<h1 class="admin-page-title">Genel Bakış</h1>
+
+<p class="admin-page-description">
+    Notera yönetim merkezine hoş geldiniz.
+    Platformdaki içerikleri buradan yönetebilirsiniz.
+</p>
+
+<div class="row g-3">
+
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-music-note-beamed"></i>
+            </div>
+
+            <div class="admin-stat-value">
+                @ViewBag.SongCount
+            </div>
+
+            <div class="admin-stat-label">
+                Toplam Şarkı
+            </div>
+
+            <a href="/Admin/Songs"
+               class="btn btn-admin mt-3">
+                Şarkıları Yönet
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-music-note-list"></i>
+            </div>
+
+            <div class="admin-stat-value">
+                @ViewBag.InstrumentCount
+            </div>
+
+            <div class="admin-stat-label">
+                Toplam Enstrüman
+            </div>
+
+            <a href="/Admin/Instruments"
+               class="btn btn-admin mt-3">
+                Enstrümanları Yönet
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-file-earmark-music"></i>
+            </div>
+
+            <div class="admin-stat-value">
+                @ViewBag.NoteCount
+            </div>
+
+            <div class="admin-stat-label">
+                Toplam Nota
+            </div>
+
+            <a href="/Admin/Notes"
+               class="btn btn-admin mt-3">
+                Notaları Yönet
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<div class="admin-panel">
+    <h5 class="fw-bold mb-3">Hızlı İşlemler</h5>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a href="/Admin/Songs/Create"
+           class="btn btn-admin">
+            <i class="bi bi-plus-circle me-1"></i>
+            Şarkı Ekle
+        </a>
+
+        <a href="/Admin/Instruments/Create"
+           class="btn btn-admin">
+            <i class="bi bi-plus-circle me-1"></i>
+            Enstrüman Ekle
+        </a>
+
+        <a href="/Admin/Notes/Create"
+           class="btn btn-admin">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nota Ekle
+        </a>
+
+    </div>
+</div>
