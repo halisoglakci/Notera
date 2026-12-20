@@ -1,0 +1,115 @@
+@model IEnumerable<Notera.Web.Models.Instrument>
+
+@{
+    ViewData["Title"] = "Enstrüman Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="admin-page-title">Enstrüman Yönetimi</h1>
+        <p class="admin-page-description mb-0">
+            Platformdaki enstrümanları görüntüleyin ve yönetin.
+        </p>
+    </div>
+
+    <a href="/Admin/Instruments/Create" class="btn btn-admin">
+        <i class="bi bi-plus-circle me-1"></i>
+        Enstrüman Ekle
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-1"></i>
+        @message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="admin-panel">
+    <form method="get" action="/Admin/Instruments" class="d-flex flex-wrap gap-2 mb-4">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control flex-grow-1 w-auto"
+               placeholder="Enstrüman adı veya açıklama ara..." />
+
+        <button type="submit" class="btn btn-admin">
+            <i class="bi bi-search me-1"></i>
+            Ara
+        </button>
+
+        <a href="/Admin/Instruments" class="btn btn-outline-secondary">
+            Temizle
+        </a>
+    </form>
+
+    <p class="text-muted small">
+        Listelenen enstrüman sayısı: @Model.Count()
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mb-0">
+            Enstrüman bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 admin-song-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 7%;">ID</th>
+                        <th style="width: 22%;">Enstrüman Adı</th>
+                        <th style="width: 34%;">Açıklama</th>
+                        <th style="width: 12%;">Görsel</th>
+                        <th style="width: 10%;">Nota</th>
+                        <th style="width: 15%;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var instrument in Model)
+                    {
+                        <tr>
+                            <td>@instrument.Id</td>
+                            <td class="fw-semibold">
+                                <span class="admin-table-truncate" title="@instrument.Name">
+                                    @instrument.Name
+                                </span>
+                            </td>
+                            <td>
+                                <span class="admin-table-truncate" title="@instrument.Description">
+                                    @(instrument.Description ?? "-")
+                                </span>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(instrument.ImageUrl))
+                                {
+                                    <img src="@instrument.ImageUrl" alt="@instrument.Name"
+                                         style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@instrument.Notes.Count</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/Admin/Instruments/Edit/@instrument.Id" class="btn btn-sm btn-admin">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Düzenle
+                                    </a>
+                                    <a href="/Admin/Instruments/Delete/@instrument.Id" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                        Sil
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

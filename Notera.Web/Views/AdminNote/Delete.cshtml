@@ -1,0 +1,36 @@
+@model Notera.Web.Models.Note
+
+@{
+    ViewData["Title"] = "Nota Sil";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-3">
+    <h1 class="admin-page-title">Nota Sil</h1>
+    <p class="admin-page-description mb-0">Bu notayı silmek istediğinize emin misiniz?</p>
+</div>
+
+<div class="admin-panel" style="max-width: 640px;">
+    <dl class="row mb-4">
+        <dt class="col-sm-4">ID</dt>
+        <dd class="col-sm-8">@Model.Id</dd>
+
+        <dt class="col-sm-4">Şarkı</dt>
+        <dd class="col-sm-8 fw-semibold">@(Model.Song?.Title ?? "-")</dd>
+
+        <dt class="col-sm-4">Enstrüman</dt>
+        <dd class="col-sm-8">@(Model.Instrument?.Name ?? "-")</dd>
+
+        <dt class="col-sm-4">Ton</dt>
+        <dd class="col-sm-8"><span class="badge bg-secondary">@Model.Key</span></dd>
+    </dl>
+
+    <form action="/Admin/Notes/Delete/@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>
+            Evet, Sil
+        </button>
+        <a href="/Admin/Notes" class="btn btn-outline-secondary">İptal</a>
+    </form>
+</div>

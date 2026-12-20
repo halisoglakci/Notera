@@ -1,0 +1,41 @@
+@model Notera.Web.Models.Instrument
+
+@{
+    ViewData["Title"] = "Enstrüman Sil";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-3">
+    <h1 class="admin-page-title">Enstrüman Sil</h1>
+    <p class="admin-page-description mb-0">Bu enstrümanı silmek istediğinize emin misiniz?</p>
+</div>
+
+<div class="admin-panel" style="max-width: 640px;">
+    @if (Model.Notes.Any())
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Bu enstrümana bağlı <strong>@Model.Notes.Count</strong> adet nota bulunmaktadır.
+        </div>
+    }
+
+    <dl class="row mb-4">
+        <dt class="col-sm-4">ID</dt>
+        <dd class="col-sm-8">@Model.Id</dd>
+
+        <dt class="col-sm-4">Enstrüman Adı</dt>
+        <dd class="col-sm-8 fw-semibold">@Model.Name</dd>
+
+        <dt class="col-sm-4">Açıklama</dt>
+        <dd class="col-sm-8">@(Model.Description ?? "-")</dd>
+    </dl>
+
+    <form action="/Admin/Instruments/Delete/@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>
+            Evet, Sil
+        </button>
+        <a href="/Admin/Instruments" class="btn btn-outline-secondary">İptal</a>
+    </form>
+</div>
