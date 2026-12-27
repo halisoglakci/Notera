@@ -248,3 +248,77 @@ using var response = await _httpClient.PostAsync(AudDEndpoint, formData, cancell
 <br>
 
 
+## 5. Hafta – Müzik Tanıma Sistemi
+
+### Haftalık Planda Belirlenen Görevler
+
+- Ses örneği kaydetme ve dosya yükleme özelliklerinin geliştirilmesi.
+- ASP.NET Core üzerinden harici müzik tanıma API entegrasyonunun gerçekleştirilmesi.
+- API sonuçlarının işlenmesi.
+- Tanınan şarkıların veritabanındaki kayıtlarla eşleştirilmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+**Halis Oğlakcı**
+
+- Ana sayfaya ses dosyası yükleme formu ve mikrofon ile ses kaydetme alanı eklendi.
+- `recognition.js` dosyası oluşturularak frontend ve backend arasındaki müzik tanıma entegrasyonu gerçekleştirildi.
+- MediaRecorder API kullanılarak tarayıcı üzerinden ses kaydetme özelliği geliştirildi.
+- Ses kaydının 10 saniye sonunda otomatik veya kullanıcı tarafından manuel olarak durdurulması sağlandı.
+- Kaydedilen ses parçalarının birleştirilerek ses dosyasına dönüştürülmesi sağlandı.
+- Mikrofon kayıtları ve yüklenen ses dosyaları için ortak API gönderim fonksiyonu oluşturuldu.
+- Tanınan şarkının adı, sanatçısı ve albüm bilgilerinin sonuç kartında görüntülenmesi sağlandı.
+- Veritabanında eşleşen şarkılar için detay sayfasına yönlendirme özelliği geliştirildi.
+- Müzik tanıma işlemi sırasında butonların devre dışı bırakılması ve kullanıcıya işlem durumunun bildirilmesi sağlandı.
+- Veritabanı eşleştirme algoritması boşluk farklılıklarını da dikkate alacak şekilde geliştirildi.
+
+**Alper Karan**
+
+- Dördüncü haftada oluşturulan AudD backend altyapısıyla beşinci haftanın müzik tanıma entegrasyonuna temel oluşturuldu.
+- Ses dosyalarının AudD API'ye gönderilmesi ve dönen JSON yanıtlarının işlenmesi sağlandı.
+- API anahtarının User Secrets üzerinden yönetilmesi sağlandı.
+- Dosya doğrulama, istek sınırlandırma ve hata yönetimi mekanizmaları hazırlandı.
+- Tanınan şarkıların veritabanındaki kayıtlarla eşleştirilmesi için temel algoritma oluşturuldu.
+
+**Ses dosyasının backend'e gönderilmesi – wwwroot/js/recognition.js**
+
+```javascript
+const formData = new FormData();
+formData.append("audioFile", audioFile);
+
+const response = await fetch("/api/recognition/identify", {
+    method: "POST",
+    body: formData,
+});
+```
+
+`recognizeAudio()` fonksiyonu içerisindeki bu yapı, mikrofon ile kaydedilen veya kullanıcı tarafından yüklenen ses dosyasının ortak müzik tanıma endpointine gönderilmesini sağlar.
+
+**Veritabanı eşleştirme iyileştirmesi – Services/AudDService.cs**
+
+```csharp
+var compactTitle = normalizedTitle.Replace(" ", "");
+var compactArtist = normalizedArtist.Replace(" ", "");
+
+matchedSong ??= await _context.Songs
+    .AsNoTracking()
+    .FirstOrDefaultAsync(s =>
+        s.Title.ToLower().Replace(" ", "") == compactTitle &&
+        s.Artist.ToLower().Replace(" ", "") == compactArtist,
+        cancellationToken);
+```
+
+`RecognizeAsync()` metodu içerisindeki bu yapı, şarkı ve sanatçı adlarındaki boşluk farklılıklarını yok sayarak veritabanı eşleştirmesinin daha başarılı gerçekleştirilmesini sağlar.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- Mikrofon ile kaydedilen ses dosyalarının parametre içeren MIME türleri nedeniyle oluşan hata, `MediaTypeHeaderValue.Parse()` kullanılarak çözüldü.
+- AudD tarafından döndürülen şarkı ve sanatçı adlarındaki boşluk farklılıklarından kaynaklanan eşleştirme sorunları normalizasyon algoritmasının geliştirilmesiyle giderildi.
+- Mikrofon erişimi ve ses kaydı sırasında oluşabilecek hatalar için hata yönetimi ve mikrofon kaynaklarının serbest bırakılması mekanizmaları oluşturuldu.
+- API istek sınırının aşılması durumunda kullanıcıya bilgilendirme mesajı gösterilmesi sağlandı.
+
+
+<br>
+<br>
+
+
