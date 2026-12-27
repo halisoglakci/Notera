@@ -322,3 +322,109 @@ matchedSong ??= await _context.Songs
 <br>
 
 
+## 6. Hafta – Enstrüman ve Nota Sistemi
+
+### Haftalık Planda Belirlenen Görevler
+
+- Enstrüman ve nota yönetimi için API endpointlerinin geliştirilmesi.
+- Şarkıların enstrümanlara ait nota içerikleriyle ilişkilendirilmesi.
+- Enstrüman seçim arayüzünün oluşturulması.
+- Nota içeriklerinin web arayüzünde görüntülenmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+**Halis Oğlakcı**
+
+- `InstrumentController.cs` ve `NoteController.cs` dosyaları oluşturularak enstrüman ve nota yönetimi için CRUD API işlemleri geliştirildi.
+- Şarkıya ait enstrümanların listelenmesi ve seçilen enstrümana ait nota içeriğinin getirilmesi için özel API endpointleri oluşturuldu.
+- Nota içeriklerinin MusicXML formatında saklanmasına karar verildi.
+- Nota ekleme ve güncelleme işlemlerinde temel MusicXML format kontrolü geliştirildi.
+- Geçersiz şarkı ve enstrüman ID'lerinin kullanılmasını ve aynı şarkı-enstrüman çifti için tekrarlı nota eklenmesini önleyen kontroller oluşturuldu.
+- Nota kaydı bulunan enstrümanların API üzerinden yanlışlıkla silinmesi engellendi.
+- `Instrument.cs` modeline `ImageUrl` alanı eklendi ve `AddInstrumentImageUrl` migration işlemi oluşturuldu.
+- Gitar, piyano ve bağlama için enstrüman görselleri projeye eklendi.
+- `DbSeeder.cs` dosyası oluşturularak başlangıç şarkılarının, enstrümanların ve örnek MusicXML içeriklerinin otomatik eklenmesi sağlandı.
+- `Program.cs` dosyasında uygulama başlatıldığında Seeder işleminin çalıştırılması sağlandı.
+
+**Alper Karan**
+
+- Şarkı detay sayfasında enstrüman seçim kartları oluşturuldu.
+- Şarkıya ait enstrümanların API üzerinden dinamik olarak getirilmesi sağlandı.
+- Enstrüman kartlarında enstrüman adı, görseli ve karar sesi bilgilerinin görüntülenmesi sağlandı.
+- OpenSheetMusicDisplay (OSMD) kütüphanesi projeye entegre edildi.
+- Seçilen enstrümana ait MusicXML içeriğinin API üzerinden alınarak porte üzerinde görselleştirilmesi sağlandı.
+- İlk enstrümanın otomatik seçilmesi ve aktif enstrüman kartının vurgulanması sağlandı.
+- Nota görüntüleme alanına yakınlaştırma, uzaklaştırma ve yakınlaştırmayı sıfırlama özellikleri eklendi.
+- Ham MusicXML içeriğinin görüntülenebilmesi için kaynak gösterme butonu oluşturuldu.
+- Nota yükleme, boş içerik ve hata durumları için kullanıcı bilgilendirme mekanizmaları geliştirildi.
+
+**Geliştirilen API endpointleri**
+
+| HTTP Metodu | Endpoint | Görevi |
+|---|---|---|
+| GET | `/api/instruments` | Enstrümanları listeleme |
+| GET | `/api/instruments/{id}` | Enstrüman detayını getirme |
+| POST | `/api/instruments` | Enstrüman ekleme |
+| PUT | `/api/instruments/{id}` | Enstrüman güncelleme |
+| DELETE | `/api/instruments/{id}` | Enstrüman silme |
+| GET | `/api/notes` | Notaları listeleme |
+| GET | `/api/notes/{id}` | Nota detayını getirme |
+| GET | `/api/notes/song/{songId}` | Şarkıya ait enstrümanları ve nota bilgilerini listeleme |
+| GET | `/api/notes/song/{songId}/instrument/{instrumentId}` | Seçilen enstrümana ait notayı getirme |
+| POST | `/api/notes` | Nota ekleme |
+| PUT | `/api/notes/{id}` | Nota güncelleme |
+| DELETE | `/api/notes/{id}` | Nota silme |
+
+**Otomatik başlangıç verilerinin oluşturulması – Data/DbSeeder.cs**
+
+```csharp
+var exists = await context.Notes.AnyAsync(n =>
+    n.SongId == testSong.Id &&
+    n.InstrumentId == dbInstrument.Id);
+
+if (!exists)
+{
+    context.Notes.Add(new Note
+    {
+        SongId = testSong.Id,
+        InstrumentId = dbInstrument.Id,
+        Key = "C",
+        Content = CreateSampleMusicXml(instrument.Name)
+    });
+}
+```
+
+`SeedAsync()` metodu içerisindeki bu yapı, mevcut kayıtları kontrol ederek tekrarlı nota eklenmesini önler. Şarkı ve enstrüman ID'lerinin dinamik olarak alınması sayesinde farklı yerel veritabanlarında doğru ilişkiler kurulur. `CreateSampleMusicXml()` metodu ile örnek nota içerikleri MusicXML formatında oluşturulur.
+
+**MusicXML nota görselleştirme – Views/Songs/Details.cshtml**
+
+```javascript
+if (!osmd) {
+    osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(osmdCanvas, {
+        autoResize: true,
+        backend: "svg",
+        drawTitle: true,
+        drawPartNames: true
+    });
+}
+
+await osmd.load(musicXml);
+osmd.Zoom = currentZoom;
+osmd.render();
+```
+
+`selectInstrument()` fonksiyonu içerisindeki bu yapı, API üzerinden alınan MusicXML içeriğini OpenSheetMusicDisplay kullanarak görsel nota gösterimine dönüştürür.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- Farklı nota gösterim biçimlerinin ortak bir arayüzde görüntülenebilmesi için MusicXML formatı standart olarak belirlendi.
+- MusicXML içeriklerinin ham metin olarak görüntülenmesi yerine OpenSheetMusicDisplay kütüphanesi kullanılarak porte üzerinde görselleştirilmesi sağlandı.
+- Farklı geliştirme ortamlarında şarkı ve enstrüman ID'lerinin değişebilmesi nedeniyle Seeder içerisinde sabit ID yerine dinamik ID kullanıldı.
+- Uygulamanın yeniden başlatılması sırasında başlangıç verilerinin tekrarlı eklenmesini önlemek için `AnyAsync()` kontrolleri kullanıldı.
+- Geçersiz XML içeriklerinin nota olarak kaydedilmesini önlemek amacıyla temel MusicXML format doğrulaması geliştirildi.
+
+
+<br>
+<br>
+
+
