@@ -103,3 +103,79 @@ Bu hafta kapsamında belgelenmiş önemli bir teknik sorun bulunmamaktadır.
 <br>
 
 
+## 3. Hafta – Şarkı Yönetimi ve Web API
+
+### Haftalık Planda Belirlenen Görevler
+
+- Şarkı ekleme, listeleme, detay görüntüleme, güncelleme ve silme işlemlerinin geliştirilmesi.
+- ASP.NET Core Web API üzerinden Songs CRUD endpointlerinin oluşturulması.
+- API işlemlerinin Swagger üzerinden test edilmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+Bu haftanın geliştirmeleri Halis Oğlakcı tarafından gerçekleştirildi.
+
+- PostgreSQL veritabanı yerel geliştirme ortamında çalıştırıldı ve Entity Framework Core migration işlemleri uygulandı.
+- `SongController.cs` dosyasında `SongsController` sınıfı oluşturularak şarkı yönetimi için REST API geliştirildi.
+- Veritabanı işlemlerinde Entity Framework Core ve asenkron metotlar kullanıldı.
+- Şarkı yönetimi için aşağıdaki API endpointleri oluşturuldu:
+
+| HTTP Metodu | Endpoint | Görevi |
+|---|---|---|
+| GET | `/api/songs` | Tüm şarkıları listeleme |
+| GET | `/api/songs/{id}` | Belirli bir şarkıyı görüntüleme |
+| POST | `/api/songs` | Yeni şarkı ekleme |
+| PUT | `/api/songs/{id}` | Mevcut şarkıyı güncelleme |
+| DELETE | `/api/songs/{id}` | Şarkı silme |
+
+- Swashbuckle.AspNetCore paketi projeye eklenerek Swagger arayüzü yapılandırıldı.
+- API endpointleri Swagger üzerinden test edildi ve işlemlerin PostgreSQL veritabanına doğru şekilde yansıdığı SQL sorgularıyla doğrulandı.
+- API işlemlerinde uygun HTTP durum kodlarının döndürülmesi sağlandı.
+- Veritabanı parolası `appsettings.json` dosyasından kaldırılarak User Secrets üzerinden yönetilmeye başlandı.
+
+**Şarkı ekleme işlemi – Controllers/SongController.cs**
+
+```csharp
+[HttpPost]
+public async Task<ActionResult<Song>> CreateSong(Song song)
+{
+    song.Id = 0;
+    song.CreatedAt = DateTime.UtcNow;
+    song.Notes = new List<Note>();
+
+    _context.Songs.Add(song);
+    await _context.SaveChangesAsync();
+
+    return CreatedAtAction(nameof(GetSong), new { id = song.Id }, song);
+}
+```
+
+`CreateSong()` metodu, yeni şarkıyı PostgreSQL veritabanına kaydeder ve başarılı işlem sonucunda 201 Created durum kodunu döndürür.
+
+**Swagger yapılandırması – Program.cs**
+
+```csharp
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+```
+
+Bu yapı, geliştirme ortamında API endpointlerinin Swagger üzerinden görüntülenmesini ve test edilmesini sağlar.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- PostgreSQL sunucusunun yerel geliştirme ortamında çalıştırılması ve bağlantı ayarlarının yapılandırılması sırasında yaşanan sorunlar `pg_ctl` komutları ve bağlantı ayarlarının düzenlenmesiyle çözüldü.
+- Terminal ve PostgreSQL üzerinde Türkçe karakterlerin görüntülenmesinde yaşanan sorunlar UTF-8 karakter kodlaması kullanılarak giderildi.
+- Veritabanı parolasının kaynak kod içerisinde tutulmasından kaynaklanan güvenlik riski User Secrets kullanılarak giderildi.
+
+
+<br>
+<br>
+
+
