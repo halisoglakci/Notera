@@ -564,3 +564,67 @@ if (file.Length > MaxFileSizeBytes)
 <br>
 
 
+## 9. Hafta – Entegrasyon, Test ve Projenin Tamamlanması
+
+### Haftalık Planda Belirlenen Görevler
+
+- Geliştirilen modüllerin entegrasyonunun tamamlanması.
+- Uygulamanın fonksiyonel testlerinin gerçekleştirilmesi.
+- Kullanıcı yetkilendirme ve veri güvenliği kontrollerinin yapılması.
+- Tespit edilen sorunların giderilmesi.
+- Proje dokümantasyonunun ve GitHub deposunun düzenlenmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+**Halis Oğlakcı**
+
+- ASP.NET Core Web API ve PostgreSQL bağlantıları kontrol edildi.
+- Kullanıcı kayıt, giriş, çıkış ve rol tabanlı yetkilendirme işlemleri test edildi.
+- Yetkisiz API erişimleri ve CSRF koruması kontrol edildi.
+- Yönetici panelindeki şarkı CRUD işlemleri ve form doğrulamaları test edildi.
+- Ses dosyası yükleme, mikrofonla kayıt ve AudD müzik tanıma işlemleri kontrol edildi.
+- Tanınan şarkıların Notera veritabanıyla eşleştirilmesi test edildi.
+
+**Alper Karan**
+
+- Şarkı listeleme, arama ve detay ekranları kontrol edildi.
+- Favoriye ekleme, favoriden çıkarma ve favorileri listeleme işlemleri test edildi.
+- Enstrüman seçimi ve MusicXML nota görüntüleme işlemleri kontrol edildi.
+- Nota yakınlaştırma, uzaklaştırma ve yatay kaydırma özellikleri test edildi.
+- Enstrüman ve nota yönetim ekranlarının entegrasyonu kontrol edildi.
+
+**Ortak Çalışmalar**
+
+- Uygulamanın farklı ekran boyutlarındaki görünümü kontrol edildi.
+- Web uygulaması, API ve veritabanı arasındaki entegrasyon testleri gerçekleştirildi.
+- Projenin son derleme ve GitHub senkronizasyon kontrolleri yapıldı.
+- Haftalık çalışmalar README dosyasında dokümante edildi.
+
+### Gerçekleştirilen Testler ve Sonuçları
+
+| Test Edilen Özellik | Sonuç |
+|---|---|
+| PostgreSQL ve Web API bağlantısı | Başarılı |
+| Kullanıcı kayıt, giriş ve çıkış işlemleri | Başarılı |
+| Admin ve User rol kontrolleri | Başarılı |
+| Misafir kullanıcının herkese açık şarkı API'sine erişimi | HTTP 200 |
+| Misafir kullanıcının yetkisiz veri ekleme isteği | HTTP 401 |
+| Normal kullanıcının yetkisiz veri ekleme isteği | HTTP 403 |
+| CSRF token olmadan yönetici isteği | HTTP 400 |
+| Geçerli CSRF token ile şarkı ekleme | HTTP 201 |
+| Yönetici paneli ve şarkı CRUD işlemleri | Başarılı |
+| Form doğrulamaları | Başarılı |
+| Ses dosyası yükleyerek müzik tanıma | Başarılı |
+| Mikrofonla müzik tanıma | Başarılı |
+| Tanınan şarkının veritabanıyla eşleştirilmesi | Başarılı |
+| Arşivde bulunmayan şarkıların sonuçlarının gösterilmesi | Başarılı |
+| Şarkı listeleme, arama ve detay ekranları | Başarılı |
+| Favori işlemleri | Başarılı |
+| Enstrüman seçimi | Başarılı |
+| MusicXML nota görüntüleme | Başarılı |
+| Nota yakınlaştırma ve yatay kaydırma | Başarılı |
+| Responsive tasarım kontrolleri | Başarılı |
+| Projenin son derleme işlemi | Başarılı |
+| GitHub senkronizasyonu | Başarılı |
+
+Gerçekleştirilen entegrasyon ve fonksiyonel testler sonucunda uygulamanın temel özelliklerinin birlikte çalıştığı doğrulandı. Projenin son derleme işlemi başarıyla tamamlandı.
