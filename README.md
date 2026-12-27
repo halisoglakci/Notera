@@ -428,3 +428,67 @@ osmd.render();
 <br>
 
 
+## 7. Hafta – Kullanıcı Yönetimi ve Favoriler
+
+### Haftalık Planda Belirlenen Görevler
+
+- Kullanıcı kayıt ve giriş sisteminin geliştirilmesi.
+- Kimlik doğrulama ve rol tabanlı yetkilendirme işlemlerinin gerçekleştirilmesi.
+- Kullanıcıların şarkıları favorilerine ekleyebilmesi ve kaldırabilmesi.
+- Favori şarkıların kullanıcıya özel listelenmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+**Halis Oğlakcı**
+
+- ASP.NET Core Identity altyapısı projeye entegre edildi.
+- ApplicationUser modeli oluşturuldu ve Identity tabloları migration ile PostgreSQL veritabanına eklendi.
+- Kullanıcı kayıt, giriş ve çıkış işlemleri geliştirildi.
+- Cookie tabanlı oturum yönetimi gerçekleştirildi.
+- Admin ve User rolleri oluşturularak rol tabanlı yetkilendirme sağlandı.
+- Şarkı, enstrüman ve nota API'lerindeki veri değiştirme işlemleri yönetici yetkisiyle sınırlandırıldı.
+- CSRF koruması, parola güvenlik kuralları, hesap kilitleme ve form doğrulamaları uygulandı.
+- Yönetici hesap bilgilerinin User Secrets üzerinden yönetilmesi sağlandı.
+- Ana sayfa, şarkı kütüphanesi, şarkı detay ve nota görüntüleme arayüzleri yenilendi.
+
+**Rol Tabanlı Yetkilendirme ve CSRF Koruması – `SongController.cs`**
+
+```csharp
+[HttpPost]
+[Authorize(Roles = "Admin")]
+[ValidateAntiForgeryToken]
+public async Task<ActionResult<Song>> CreateSong(
+    Song song,
+    [FromHeader(Name = "X-CSRF-TOKEN")] string? csrfToken)
+```
+
+CreateSong metodunda şarkı ekleme işlemi yalnızca yönetici yetkisine sahip kullanıcılarla sınırlandırıldı ve CSRF token doğrulaması eklendi.
+
+**Alper Karan**
+
+- Favorite modeli oluşturularak kullanıcı ve şarkı tablolarıyla ilişkilendirildi.
+- Favoriler tablosu migration ile PostgreSQL veritabanına eklendi.
+- Favori ekleme, kaldırma, listeleme ve favori durumunu kontrol etme API'leri geliştirildi.
+- Kullanıcıya özel favoriler sayfası oluşturuldu.
+- Şarkı detay sayfasına favori ekleme ve kaldırma butonları eklendi.
+- Navigasyon menüsüne oturum açmış kullanıcılar için Favoriler bağlantısı eklendi.
+- Favoriler API'sinde Cookie ve JWT kimlik doğrulama desteği sağlanarak web ve mobil uygulamaların ortak favoriler altyapısını kullanması sağlandı.
+
+**Tekrarlı Favori Kayıtlarının Engellenmesi – `AppDbContext.cs`**
+
+```csharp
+entity.HasIndex(f => new { f.UserId, f.SongId }).IsUnique();
+```
+
+OnModelCreating metodunda UserId ve SongId alanları üzerinde benzersiz bileşik indeks oluşturularak aynı kullanıcının aynı şarkıyı birden fazla kez favorilerine eklemesi engellendi.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- Yerel HTTP geliştirme ortamında güvenli Cookie ayarları nedeniyle antiforgery hatasıyla karşılaşıldı. Cookie güvenlik politikası yerel HTTP/HTTPS uyumunu sağlayacak şekilde güncellendi.
+- Web ve mobil uygulamaların farklı kimlik doğrulama yöntemleri kullanması nedeniyle Favoriler API'si her iki kimlik doğrulama yöntemini destekleyecek şekilde düzenlendi.
+
+
+<br>
+<br>
+
+
