@@ -41,3 +41,65 @@ Drive: https://drive.google.com/drive/folders/1wiHNSs7pB4ySxKe5tf1hxLaWBxjMnEsd
 
 <br>
 <br>
+
+
+## 2. Hafta – Veritabanı Altyapısı
+
+### Haftalık Planda Belirlenen Görevler
+
+- PostgreSQL bağlantısının kurulması.
+- Entity Framework Core paketlerinin eklenmesi.
+- Temel veri modellerinin oluşturulması.
+- Tablolar arasındaki ilişkilerin tanımlanması.
+- İlk migration işlemlerinin gerçekleştirilmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+Bu haftanın geliştirmeleri Alper Karan tarafından gerçekleştirildi.
+
+- PostgreSQL üzerinde `NoteraDb` veritabanı için bağlantı altyapısı hazırlandı.
+- Entity Framework Core ve Npgsql paketleri projeye eklenerek ASP.NET Core ile PostgreSQL arasındaki veri erişim altyapısı oluşturuldu.
+- `Data/AppDbContext.cs` dosyası oluşturularak veritabanı tablolarının uygulama üzerinden yönetilmesi sağlandı.
+- Projenin temel veri modelleri oluşturuldu:
+
+| Model | Görevi |
+|---|---|
+| `Song.cs` | Şarkı adı, sanatçı, albüm ve YouTube bağlantısı bilgilerinin saklanması. |
+| `Instrument.cs` | Enstrüman adı ve açıklamasının saklanması. |
+| `Note.cs` | Şarkıya ve enstrümana ait nota içeriğinin ve karar sesinin saklanması. |
+
+- Songs, Instruments ve Notes tabloları arasındaki bire-çok ilişkiler tanımlandı.
+- Her nota kaydının bir şarkıya ve bir enstrümana bağlı olması sağlandı.
+- İlişkili şarkı veya enstrüman silindiğinde ilgili nota kayıtlarının da silinmesini sağlayan Cascade Delete yapısı oluşturuldu.
+- `InitialCreate` isimli ilk migration oluşturularak veritabanı tablolarının, birincil anahtarların ve yabancı anahtarların oluşturulmasına yönelik altyapı tamamlandı.
+
+**PostgreSQL bağlantısı – Program.cs**
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+```
+
+Bu yapı, PostgreSQL bağlantı bilgilerini uygulamanın yapılandırmasından alarak Entity Framework Core üzerinden veritabanı erişimini sağlar.
+
+**Tablolar arasındaki ilişkiler – Models/Note.cs**
+
+```csharp
+public int SongId { get; set; }
+public Song? Song { get; set; }
+
+public int InstrumentId { get; set; }
+public Instrument? Instrument { get; set; }
+```
+
+Bu yapı, her nota kaydının ilgili şarkı ve enstrüman ile ilişkilendirilmesini sağlar. Böylece bir şarkıya farklı enstrümanlar için nota içerikleri eklenebilir.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+Bu hafta kapsamında belgelenmiş önemli bir teknik sorun bulunmamaktadır.
+
+
+<br>
+<br>
+
+
