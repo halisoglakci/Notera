@@ -492,3 +492,75 @@ OnModelCreating metodunda UserId ve SongId alanları üzerinde benzersiz bileşi
 <br>
 
 
+## 8. Hafta – Yönetici Paneli ve Veri Yönetimi
+
+### Haftalık Planda Belirlenen Görevler
+
+- Yönetici panelinin oluşturulması.
+- Şarkı, enstrüman ve nota yönetim işlemlerinin geliştirilmesi.
+- Form doğrulamalarının ve yetkilendirme kontrollerinin gerçekleştirilmesi.
+- Web arayüzünün farklı ekran boyutlarına uyumluluğunun kontrol edilmesi.
+
+### Gerçekleştirilen Çalışmalar
+
+**Halis Oğlakcı**
+
+- Yalnızca Admin rolüne sahip kullanıcıların erişebildiği yönetici paneli oluşturuldu.
+- Toplam şarkı, enstrüman ve nota sayılarının veritabanından dinamik olarak getirildiği yönetim ekranı geliştirildi.
+- Şarkı ekleme, listeleme, düzenleme, silme ve arama işlemleri gerçekleştirildi.
+- Şarkı yönetim formlarına zorunlu alan, karakter sınırı ve YouTube bağlantısı doğrulamaları eklendi.
+- Veri değiştiren işlemlerde AntiForgeryToken ile CSRF koruması sağlandı.
+- Yönetici paneli ve şarkı detay ekranlarında responsive tasarım iyileştirmeleri yapıldı.
+- Nota görüntüleme ekranındaki yakınlaştırma kontrolleri düzenlendi.
+
+**Sunucu Taraflı Form Doğrulaması – `AdminSongController.cs`**
+
+```csharp
+if (!ModelState.IsValid)
+{
+    return View(model);
+}
+```
+
+`Create()` metodu içerisinde kullanılan bu yapı ile doğrulama kurallarına uymayan verilerin veritabanına kaydedilmesi engellendi.
+
+**Alper Karan**
+
+- Enstrüman ekleme, listeleme, düzenleme, silme ve arama işlemleri geliştirildi.
+- Enstrüman adı, açıklaması ve görsel bilgilerinin yönetilebildiği formlar oluşturuldu.
+- Nota ekleme, listeleme, düzenleme, silme ve arama işlemleri gerçekleştirildi.
+- Şarkı, enstrüman ve ton bilgilerinin belirlenebildiği nota yönetim ekranları oluşturuldu.
+- MusicXML dosyası yükleme ve doğrudan XML içeriği girme özellikleri eklendi.
+- Dosya uzantısı, dosya boyutu ve XML içerik doğrulamaları gerçekleştirildi.
+- Enstrüman ve nota yönetim ekranları mevcut yönetici paneli tasarımına entegre edildi.
+
+**MusicXML Dosya Doğrulaması – `AdminNoteController.cs`**
+
+```csharp
+var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+if (!AllowedExtensions.Contains(extension))
+{
+    return (false, null, "Sadece .musicxml veya .xml uzantılı dosyalar yüklenebilir.");
+}
+
+if (file.Length > MaxFileSizeBytes)
+{
+    return (false, null, "Dosya boyutu en fazla 5 MB olabilir.");
+}
+```
+
+`ValidateAndReadMusicXmlAsync()` metodu ile yalnızca desteklenen uzantılara sahip ve 5 MB sınırını aşmayan dosyaların işlenmesi sağlandı.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- **Form doğrulaması:** Tarayıcının karakter sınırını aşan girişleri otomatik olarak kesmesi nedeniyle doğrulama mesajlarının gösterilmesinde sorun yaşandı. İstemci ve sunucu taraflı doğrulamalar düzenlenerek hatalı girişlerin kaydedilmesi engellendi.
+- **Nota görüntüleme:** Küçük ekranlarda notaların üst üste gelmesi ve yakınlaştırma yüzdesinin güncellenmemesi sorunları, minimum görüntüleme genişliği, yatay kaydırma ve `updateZoom()` metodu ile giderildi.
+- **MusicXML dosya kontrolü:** Geçersiz dosyaların sisteme kaydedilmesini önlemek için dosya uzantısı, boyutu, XML sözdizimi ve kök etiket kontrolleri eklendi.
+- **Responsive tasarım:** Yönetim tablolarının ve nota görüntüleme alanlarının küçük ekranlarda taşması, yatay kaydırma ve CSS düzenlemeleri ile giderildi.
+
+
+<br>
+<br>
+
+
