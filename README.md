@@ -179,3 +179,72 @@ Bu yapı, geliştirme ortamında API endpointlerinin Swagger üzerinden görünt
 <br>
 
 
+## 4. Hafta – MVC Arayüzü ve Proje Sunumu
+
+### Haftalık Planda Belirlenen Görevler
+
+- Şarkı listeleme ve detay sayfalarının oluşturulması.
+- Temel responsive arayüz düzenlemelerinin yapılması.
+- Çalışan veritabanı ve API yapısının gösterilmesi.
+- Müzik tanıma sistemine yönelik ilk testlerin gerçekleştirilmesi.
+- Sınıf içi proje sunumunun yapılması.
+
+### Gerçekleştirilen Çalışmalar
+
+Bu haftanın yazılım geliştirmeleri Alper Karan tarafından gerçekleştirildi.
+
+- `SongMvcController.cs` dosyası oluşturularak PostgreSQL veritabanındaki şarkıların MVC arayüzünde görüntülenmesi sağlandı.
+- Şarkı kütüphanesi oluşturularak şarkı adı, sanatçı ve albüm bilgilerine göre arama özelliği geliştirildi.
+- Şarkı detay sayfasında şarkı bilgileri, YouTube videosu ve enstrümanlara ait nota içeriklerinin görüntülenmesi sağlandı.
+- YouTube bağlantılarının sayfa içerisinde oynatılabilmesi için embed URL dönüşümü gerçekleştirildi.
+- Ana sayfa yeniden tasarlandı ve uygulamanın çalışma aşamalarını açıklayan bölümler oluşturuldu.
+- Bootstrap kullanılarak responsive sayfa düzenleri oluşturuldu.
+- `_Layout.cshtml` dosyasında navigasyon menüsü, renk paleti ve ortak sayfa tasarımı güncellendi.
+- AudD müzik tanıma servisi için `IAudDService` ve `AudDService` yapıları oluşturuldu.
+- `/api/recognition/identify` endpointi geliştirilerek ses dosyalarının harici müzik tanıma servisine gönderilebilmesi sağlandı.
+- AudD tarafından döndürülen şarkı bilgilerinin PostgreSQL veritabanındaki kayıtlarla eşleştirilmesi için temel algoritma geliştirildi.
+- API anahtarının User Secrets üzerinden okunması sağlandı.
+- Müzik tanıma istekleri için 10 MB dosya boyutu sınırı, 20 saniye zaman aşımı ve dakikada en fazla 6 istek sınırı tanımlandı.
+
+**Şarkı detaylarının ilişkili verilerle getirilmesi – Controllers/SongMvcController.cs**
+
+```csharp
+var song = await _context.Songs
+    .AsNoTracking()
+    .Include(s => s.Notes)
+        .ThenInclude(n => n.Instrument)
+    .FirstOrDefaultAsync(s => s.Id == id);
+```
+
+`Details()` metodu içerisindeki bu yapı, seçilen şarkının nota kayıtlarını ve bu notalara ait enstrüman bilgilerini ilişkili olarak veritabanından getirir.
+
+**AudD API entegrasyonu – Services/AudDService.cs**
+
+```csharp
+using var formData = new MultipartFormDataContent();
+formData.Add(new StringContent(apiToken), "api_token");
+
+var streamContent = new StreamContent(audioStream);
+streamContent.Headers.ContentType = new MediaTypeHeaderValue(
+    string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType);
+
+var safeFileName = string.IsNullOrWhiteSpace(fileName) ? "recording.webm" : fileName;
+formData.Add(streamContent, "file", safeFileName);
+
+using var response = await _httpClient.PostAsync(AudDEndpoint, formData, cancellationToken);
+```
+
+`RecognizeAsync()` metodu içerisindeki bu yapı, ses dosyasını ve API anahtarını multipart/form-data formatında AudD servisine göndererek müzik tanıma işlemini başlatır.
+
+### Karşılaşılan Sorunlar ve Çözümleri
+
+- Harici müzik tanıma servisinde oluşabilecek bağlantı hataları ve zaman aşımı durumları için hata yönetimi geliştirildi.
+- AudD API kullanım kotasının kontrolsüz tüketilmesini önlemek amacıyla Rate Limiter mekanizması eklendi.
+- Geçersiz veya desteklenmeyen ses dosyalarının işlenmesini önlemek için dosya boyutu ve uzantı kontrolleri oluşturuldu.
+- Tanınan şarkıların veritabanındaki kayıtlarla eşleştirilmesinde büyük/küçük harf farklılıklarını azaltmak amacıyla normalizasyon ve kısmi eşleştirme yöntemleri kullanıldı.
+
+
+<br>
+<br>
+
+
